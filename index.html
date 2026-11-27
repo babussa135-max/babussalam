@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#04261f">
 <title>বাবুস সালাম বালিকা মাদরাসা</title>
 <meta name="description" content="বাবুস সালাম বালিকা মাদরাসা — পরিচিতি, নোটিশ, ভর্তি ও ফলাফল">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"></noscript>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -15,11 +19,10 @@
 <meta property="og:title" content="বাবুস সালাম বালিকা মাদরাসা">
 <meta property="og:image" content="icon-512.png">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
 :root{--bg:#eaf1ed;--card:#fff;--ink:#10261e;--muted:#667a70;--line:#dbe6e0;--soft:#e2f1ea;--acc:#0b7658;--g1:#04261f;--g2:#0b5a45;--g3:#14966f;--gold:#e3b95b;--shadow:0 10px 30px rgba(6,40,30,.10)}
 [data-theme=dark]{--bg:#06120e;--card:#0e211a;--ink:#e6f2eb;--muted:#8da598;--line:#1a3328;--soft:#133026;--acc:#5fd1a8;--shadow:0 10px 30px rgba(0,0,0,.5)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',sans-serif;transition:background .3s,color .3s}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri','Noto Sans Bengali','Nirmala UI','Kalpurush','Siyam Rupali',system-ui,sans-serif;transition:background .3s,color .3s}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
 .topbar{height:68px;background:linear-gradient(120deg,var(--g1),var(--g2));display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 1100px)/2));position:sticky;top:0;z-index:30;box-shadow:0 4px 20px rgba(0,0,0,.25)}
 .brand{display:flex;align-items:center;gap:11px}#logoTop{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.madrasa-logo{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid var(--gold)}
@@ -104,34 +107,54 @@ let tok=localStorage.bs_tok||'',IM={},AT='info',ST={};
 const live=()=>!!tok&&+tok.split('.')[0]>Date.now();
 async function api(action,body){
  let j;
- try{const r=await fetch(API,{method:'POST',body:JSON.stringify({action,token:live()?tok:'',...body})});j=await r.json()}
+ try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);try{const r=await fetch(API,{method:'POST',signal:ac.signal,body:JSON.stringify({action,token:live()?tok:'',...body})});j=await r.json()}finally{clearTimeout(tm)}}
  catch(e){throw new Error('ডাটাবেজে সংযোগ হয়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।')}
  if(!j.ok){if(j.error==='auth'){logout();throw new Error('সেশন শেষ, আবার লগইন করুন')}throw new Error(j.error)}
  return j.data
 }
+/* ক্যাশ (IndexedDB): আগে জমা তথ্য সাথে সাথে দেখায়, পেছনে নতুন তথ্য আনে — অফলাইনেও চলে */
+const PUBT=['settings','class','student','exam','notice','teacher','routine'],FRESH_MS=20000;
+let MC={},Q=null,CHG=new Set(),BGS=new Set(),RT;
+const IDBP=new Promise(r=>{try{const q=indexedDB.open('bs_cache',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const idb=(m,v)=>IDBP.then(d=>d?new Promise(r=>{try{const s=d.transaction('k',m==='get'?'readonly':'readwrite').objectStore('k'),q=m==='get'?s.get('all'):m==='set'?s.put(v,'all'):s.clear();q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}}):undefined);
+const READY=idb('get').then(v=>{if(v&&typeof v==='object')MC={...v,...MC}}).catch(()=>{});
+const saveC=()=>{const o={};PUBT.forEach(t=>{if(MC[t])o[t]=MC[t]});idb('set',o)};
+const inval=r=>{MC={};idb('clear');return r};
+function refresh(){clearTimeout(RT);RT=setTimeout(()=>{const h=location.hash.slice(1)||'home';if(!['home','about','notice','student','teacher','routine'].includes(h))return;loadST().then(()=>go(1))},150)}
 /* একই সময়ের সব পড়ার অনুরোধ একবারে পাঠানো হয়, তাই দ্রুত হয় */
-let Q=null;
-function cloudList(type){
- if(!Q){const q=Q={types:new Set()};q.p=new Promise(r=>setTimeout(r,15)).then(()=>{Q=null;return api('list',{types:[...q.types]})})}
+function fetchType(type){
+ if(!Q){const q=Q={types:new Set()};q.p=new Promise(r=>setTimeout(r,15)).then(()=>{Q=null;return api('list',{types:[...q.types]})}).then(d=>{
+  const n=Date.now();for(const t of q.types){if(!d[t])continue;const o=MC[t];if(o&&JSON.stringify(o.d)!==JSON.stringify(d[t]))CHG.add(t);MC[t]={t:n,d:d[t]}}
+  if(!ADM){saveC();try{localStorage.bs_known=JSON.stringify([...new Set([...JSON.parse(localStorage.bs_known||'[]'),...[...q.types].filter(t=>d[t]&&PUBT.includes(t))])])}catch(e){}}
+  return d})}
  Q.types.add(type);return Q.p.then(d=>d[type].slice())
+}
+function bgFetch(type){
+ if(BGS.has(type))return;BGS.add(type);
+ fetchType(type).then(()=>{if(CHG.delete(type))refresh()}).catch(()=>{}).finally(()=>BGS.delete(type))
+}
+async function cloudList(type){
+ await READY;const c=MC[type];
+ if(c&&!ADM){if(Date.now()-c.t>FRESH_MS)bgFetch(type);return c.d.slice()}
+ try{const d=await fetchType(type);CHG.delete(type);return d}catch(e){if(c)return c.d.slice();throw e}
 }
 const LK='bs_items',loc=()=>{try{return JSON.parse(localStorage[LK]||'[]')}catch(e){return[]}};
 async function dbList(type,asc){
  const a=CLOUD?await cloudList(type):loc().filter(x=>x.type===type).sort((x,y)=>x.created_at>y.created_at?1:-1);return asc?a:a.reverse()
 }
 async function dbSave(type,data,id){
- if(CLOUD)return type==='admission'&&!id?api('apply',{data}):api('batch',{saves:[{type,data,id}]});
+ if(CLOUD)return(type==='admission'&&!id?api('apply',{data}):api('batch',{saves:[{type,data,id}]})).then(inval);
  const a=loc();if(id&&a.find(x=>x.id===id))a.find(x=>x.id===id).data=data;else a.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),type,data,created_at:new Date().toISOString()});localStorage[LK]=JSON.stringify(a)
 }
 async function dbDel(id){
  const ids=[].concat(id);if(!ids.length)return;
- if(CLOUD)return api('batch',{dels:ids});
+ if(CLOUD)return api('batch',{dels:ids}).then(inval);
  const s=new Set(ids);localStorage[LK]=JSON.stringify(loc().filter(x=>!s.has(x.id)))
 }
 /* অনেক তথ্য একবারে সংরক্ষণ */
 async function dbBatch(saves,dels=[]){
  if(!saves.length&&!dels.length)return;
- if(CLOUD)return api('batch',{saves,dels});
+ if(CLOUD)return api('batch',{saves,dels}).then(inval);
  for(const x of saves)await dbSave(x.type,x.data,x.id);await dbDel(dels)
 }
 async function login(){
@@ -144,7 +167,7 @@ async function moveLocal(btn){
  try{for(let i=0;i<a.length;i+=40){m.textContent=`পাঠানো হচ্ছে… ${bn(i)}/${bn(a.length)}`;n+=await api('import',{items:a.slice(i,i+40)})}
   localStorage.bs_moved=1;await loadST();m.textContent=`✓ ${bn(n)}টি তথ্য ড্রাইভে যোগ হয়েছে।`;admTab(AT)}catch(e){m.textContent=e.message;btn.disabled=false}
 }
-function logout(){tok='';localStorage.removeItem('bs_tok');if(location.hash==='#admin')go()}
+function logout(){tok='';MC={};idb('clear');localStorage.removeItem('bs_tok');if(location.hash==='#admin')go()}
 
 const DEF={name:'বাবুস সালাম বালিকা মাদরাসা',shortName:'বাবুস সালাম',established:'২০২৪ ইং',address:'মাধবদী বাংলা, হরিপুর মোড়, মেলান্দহ, জামালপুর',director:'মুফতি শফিকুল ইসলাম',designation:'দা:বা:',phone:'',email:'',website:'',students:'',departments:'নূরানী বিভাগ, নাজেরা বিভাগ, হিফজ বিভাগ',description:'বাবুস সালাম বালিকা মাদরাসা একটি দ্বীনি শিক্ষা প্রতিষ্ঠান। ইলম, আমল, আদব ও উত্তম আখলাক গঠনের লক্ষ্যে প্রতিষ্ঠানটি পরিচালিত।',mission:'কুরআন-সুন্নাহর আলোকে আদর্শ, নৈতিক ও যোগ্য প্রজন্ম গড়ে তোলা।',facilities:'পরিচ্ছন্ন শ্রেণিকক্ষ, অভিজ্ঞ শিক্ষক, নিয়মিত পাঠদান ও শিক্ষার্থীবান্ধব পরিবেশ',admissionInfo:'ভর্তি সংক্রান্ত বিস্তারিত জানতে অফিসে যোগাযোগ করুন।',logo:'',dirPhoto:''};
 const INFO=[['name','মাদরাসার পূর্ণ নাম'],['shortName','সংক্ষিপ্ত নাম'],['established','প্রতিষ্ঠার সাল'],['address','পূর্ণ ঠিকানা'],['director','পরিচালকের নাম'],['designation','উপাধি'],['phone','যোগাযোগ নম্বর'],['email','ইমেইল'],['website','ওয়েবসাইট'],['students','মোট শিক্ষার্থী (সংখ্যা)'],['departments','বিভাগসমূহ (কমা দিয়ে লিখুন)','area'],['description','পরিচিতি','area'],['mission','লক্ষ্য ও উদ্দেশ্য','area'],['facilities','সুযোগ-সুবিধা','area'],['admissionInfo','ভর্তি তথ্য (নিয়ম, ফি, তারিখ)','area'],['logo','লোগো','img'],['dirPhoto','পরিচালকের ছবি','img']];
@@ -450,28 +473,36 @@ function pdfDown(){const a=document.createElement('a');a.href=URL.createObjectUR
 let ADM=false,TAPS=0,TAPT=0,NAV=0;
 $('#logoTop').addEventListener('click',()=>{const t=Date.now();TAPS=t-TAPT<1500?TAPS+1:1;TAPT=t;
  if(TAPS<5)return;TAPS=0;ADM=true;if(location.hash==='#admin')go();else location.hash='admin'});
-async function go(){
+async function go(silent){
  const h=location.hash.slice(1)||'home';let pg=R[h]?h:'home';
  if(pg==='admin'&&!ADM){history.replaceState(null,'','#home');pg='home'}
  if(pg!=='admin')ADM=false;
  document.querySelectorAll('.nav,.bi').forEach(n=>n.classList.toggle('active',n.dataset.p===pg));
- $('#sidebar').classList.remove('open');$('#view').innerHTML='<div class="placeholder">লোড হচ্ছে…</div>';
+ $('#sidebar').classList.remove('open');const keep=silent?document.querySelector('.tabs button.on')?.id:null;if(!silent)$('#view').innerHTML='<div class="placeholder">লোড হচ্ছে…</div>';
  const my=++NAV;try{const html=await R[pg]();if(my!==NAV)return;$('#view').innerHTML=html}catch(e){if(my!==NAV)return;$('#view').innerHTML=card('তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।')}
  if(pg==='admin'&&(!CLOUD||live()))admTab(AT);
- if(pg==='student'){fc(SC);SC=-1}
- scrollTo({top:0})}
+ if(pg==='student'){fc(keep?(keep==='fc_all'?-1:+keep.slice(3)):SC);SC=-1}
+ if(!silent)scrollTo({top:0})}
 function toggleMenu(){$('#sidebar').classList.toggle('open')}
 document.addEventListener('click',e=>{const m=$('#sidebar');if(m.classList.contains('open')&&!m.contains(e.target)&&!e.target.closest('.menu-trigger'))m.classList.remove('open')});
 const nv=p=>`<div class="nav" data-p="${p[0]}" onclick="location.hash='${p[0]}';$('#sidebar').classList.remove('open')"><span class="ico">${p[2]}</span> ${p[1]}</div>`;
 $('#navs').innerHTML='<div class="side-label">প্রধান মেনু</div>'+P.slice(0,-1).map(nv).join('');
-addEventListener('hashchange',go);
+addEventListener('hashchange',()=>go());
 const FB='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0b5a45"/><text x="50" y="70" font-size="64" text-anchor="middle" fill="#e3b95b">۞</text></svg>');
 addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&!i.dataset.f){i.dataset.f=1;i.src=FB}},true);
 function theme(n){const d=document.documentElement;n=typeof n==='string'?n:(d.dataset.theme==='dark'?'light':'dark');d.dataset.theme=n;localStorage.bs_th=n;$('#thm').textContent=n==='dark'?'☀️':'🌙'}
 theme(localStorage.bs_th||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 $('#bnav').innerHTML=['home','student','teacher','result','apply'].map(k=>{const p=P.find(x=>x[0]===k);return `<div class="bi" data-p="${k}" onclick="location.hash='${k}'"><span>${p[2]}</span>${{home:'হোম',apply:'ভর্তি',result:'ফলাফল',student:'ছাত্র',teacher:'শিক্ষক'}[k]}</div>`}).join('');
-loadST().then(go);
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+(()=>{let k;try{k=JSON.parse(localStorage.bs_known||'null')}catch(e){}(k||PUBT).forEach(t=>t!=='settings'&&cloudList(t).catch(()=>{}))})();
+loadST().then(()=>go());
+addEventListener('online',()=>{PUBT.forEach(t=>bgFetch(t))});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+ /* নতুন সংস্করণ এলে নিজে থেকেই একবার রিলোড হয়, তাই সবার কাছে দ্রুত পৌঁছায় */
+ const upd=()=>{if(location.hash==='#admin'||sessionStorage.bs_rl==='1')return;sessionStorage.bs_rl='1';location.reload()};
+ navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='upd')upd()});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+ addEventListener('load',()=>setTimeout(()=>{try{sessionStorage.removeItem('bs_rl')}catch(e){}},4000));
+}
 </script>
 </body>
 </html>
