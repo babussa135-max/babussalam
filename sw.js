@@ -1,7 +1,7 @@
 /* অফলাইন + দ্রুত লোডের সার্ভিস ওয়ার্কার
    index.html বদলালে VER বাড়ানো লাগে না (নিজে থেকেই আপডেট হয়)।
    শুধু এই sw.js বা ফাইল তালিকা (SHELL) বদলালে VER বাড়ান। */
-const VER = 'bs-v3'; // আগের bs-v2 নিজে থেকেই মুছে যাবে
+const VER = 'bs-v4'; // নতুন রুটিনের জন্য ক্যাশ নতুন করা হলো
 const SHELL = [
   './', 'index.html', 'config.js', 'manifest.webmanifest',
   'logo.jpg', 'director.jpg', 'favicon.ico', 'favicon.png',
