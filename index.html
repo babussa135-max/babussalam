@@ -74,6 +74,9 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .sh-t{text-align:center;font-weight:700;font-size:17px;margin:14px 0;background:#0b5a45;color:#fff;padding:7px;border-radius:6px}.sh-i{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:14px;margin-bottom:12px}
 .sheet table{width:100%;border-collapse:collapse;font-size:14px}.sheet th,.sheet td{border:1px solid #333;padding:8px 10px;color:#111;background:#fff;white-space:normal}.sheet th{background:#e3f1ea}.sheet td.fl{background:#d6d6d6}.pg{display:block;width:100%;max-width:1100px;margin:0 auto 14px;background:#fff}.sheet .tt td{font-weight:700;background:#f1f6f3}.sh-d{font-size:12px;color:#444;margin-top:12px}.sh-s{display:flex;justify-content:space-between;gap:10px;margin-top:54px;font-size:13px}.sh-s div{border-top:1px solid #333;padding-top:5px;flex:0 1 100px;min-width:0;text-align:center}
 @media print{@page{size:A4;margin:10mm}body{overflow:visible!important;background:#fff}body>*:not(#shw){display:none!important}#shw{position:static!important;display:block!important;background:#fff;overflow:visible;padding:0}.noprint{display:none!important}.sheet{margin:0;max-width:none;break-after:page;page-break-after:always}.pg{margin:0;max-width:none;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}}
+.tr{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:7px 0;border-radius:14px;background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--g3)}.tr.kb{border-left-color:var(--gold);background:rgba(227,185,91,.13)}.tr.kn{border-left-color:#2a9d8f;background:rgba(42,157,143,.13)}.tr.km{border-left-color:#e07a3f;background:rgba(224,122,63,.13)}.tr.ko{border-left-color:#8a8fb0}
+.tm{min-width:106px;font-size:12.5px;font-weight:600;color:var(--acc)}.tb{flex:1;min-width:0}.tb b{display:block;font-size:14px}.tb small{color:var(--muted);font-size:12px}.du{font-size:11px;background:var(--soft);color:var(--acc);padding:3px 9px;border-radius:20px;white-space:nowrap}
+@media(max-width:640px){.tm{min-width:92px;font-size:12px}}
 .bnav{display:none}
 @media(max-width:800px){.layout{padding-bottom:96px}.bnav{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:40;background:linear-gradient(120deg,#04261f,#0b5a45);border-radius:22px;padding:7px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
 .bi{flex:1;text-align:center;color:#a6d0be;font-size:10.5px;padding:7px 2px;border-radius:16px;cursor:pointer}.bi span{display:block;font-size:19px;line-height:1.2}.bi.active{background:rgba(227,185,91,.18);color:var(--gold);font-weight:700}}
@@ -187,7 +190,7 @@ const T={
  exam:{t:'📆 পরীক্ষা',f:[['name','পরীক্ষার নাম (যেমন: বার্ষিক পরীক্ষা ২০২৬)'],['fee','পরীক্ষার ফি (টাকা)','number'],['date','তারিখ','date'],['session','শিক্ষাবর্ষ (ফলাফল শিটে ছাপা হবে) — যেমন: ১৪৪৭-৪৮ হিজরী, ২০২৬-২৭ঈ. শিক্ষাবর্ষের'],['resultDate','ফলাফল প্রকাশের তারিখ','date']],lbl:d=>`<b>${esc(d.name)}</b> · ফি ৳${bn(d.fee||0)}`},
  notice:{t:'📌 নোটিশ',f:[['title','শিরোনাম'],['date','তারিখ','date'],['body','বিস্তারিত','area']],lbl:d=>`<b>${esc(d.title)}</b><br><small>${esc(d.date)}</small>`},
  teacher:{t:'👳 শিক্ষক',f:[['name','নাম'],['post','পদবি'],['subject','বিষয়/বিভাগ'],['phone','মোবাইল (ঐচ্ছিক)'],['photo','ছবি','img']],lbl:d=>`<b>${esc(d.name)}</b> — ${esc(d.post)}`},
- routine:{t:'▦ রুটিন',f:[['cls','জামাত/বিভাগ'],['day','বার','sel:শনিবার,রবিবার,সোমবার,মঙ্গলবার,বুধবার,বৃহস্পতিবার,শুক্রবার'],['time','সময় (যেমন ৮:০০-৯:০০)'],['subject','বিষয়'],['teacher','শিক্ষক']],lbl:d=>`${esc(d.cls)} · ${esc(d.day)} · ${esc(d.time)} · ${esc(d.subject)}`},
+ routine:{t:'▦ রুটিন',f:[['cls','']],lbl:()=>''},
  admission:{t:'📝 ভর্তি আবেদন',view:1,f:[['name','শিক্ষার্থীর নাম'],['father','পিতার নাম'],['mother','মাতার নাম'],['dob','জন্ম তারিখ','date'],['cls','আবেদনকৃত জামাত'],['phone','মোবাইল নম্বর'],['address','ঠিকানা','area'],['photo','ছবি','img']],lbl:d=>`<b>${esc(d.name)}</b> · ${esc(d.cls)} · ${esc(d.phone)}<br><small>পিতা: ${esc(d.father)} · মাতা: ${esc(d.mother)} · জন্ম: ${esc(d.dob)}<br>${esc(d.address)}</small>`}
 };
 const TAB=['info','class','student','exam','examfee','result','salary','notice','teacher','routine','admission'],G={examfee:'💰 পরীক্ষার ফি',result:'📊 ফলাফল',salary:'💳 বেতন'};
@@ -225,7 +228,7 @@ const R={
   return hd('ছাত্র-ছাত্রী','জামাত অনুযায়ী সকল শিক্ষার্থী।')+(nm.length?`<div class="tabs"><button class="on" id="fc_all" onclick="fc(-1)">সব (${bn(s.length)})</button>${nm.map((n,i)=>`<button id="fc_${i}" onclick="fc(${i})">${esc(n)} (${bn(by(n).length)})</button>`).join('')}</div><input class="search" placeholder="নাম বা রোল লিখে খুঁজুন…" oninput="sq(this.value)">`+nm.map((n,i)=>`<div class="content-card cs" data-i="${i}"><h3>🎓 ${esc(n)} <span class="tag">${bn(by(n).length)} জন</span></h3>${by(n).length?`<div class="tgrid">${by(n).map(x=>`<div class="tc st" data-q="${esc((x.data.name+' '+x.data.roll+' '+x.data.father).toLowerCase())}">${x.data.photo?`<img src="${esc(x.data.photo)}" alt="">`:'<div class="ph"></div>'}<strong>${esc(x.data.name)}</strong><small>রোল: ${esc(x.data.roll)}</small><small>${x.data.father?'পিতা: '+esc(x.data.father):''}</small></div>`).join('')}</div>`:none}</div>`).join(''):card(none))},
  async notice(){return hd('নোটিশ ও ঘোষণা','মাদরাসার সকল বিজ্ঞপ্তি, ছুটি ও জরুরি ঘোষণা।')+card((await dbList('notice')).map(nrow).join('')||none)},
  async teacher(){const a=await dbList('teacher',1);return hd('শিক্ষকবৃন্দ','সম্মানিত শিক্ষক ও কর্মকর্তাদের পরিচিতি।')+card(a.length?`<div class="tgrid">${a.map(x=>`<div class="tc">${x.data.photo?`<img src="${esc(x.data.photo)}" alt="">`:'<div class="ph"></div>'}<strong>${esc(x.data.name)}</strong><small>${esc(x.data.post)}</small><small>${esc(x.data.subject)}</small></div>`).join('')}</div>`:none)},
- async routine(){const a=await dbList('routine',1);return hd('ক্লাস রুটিন','জামাত ও বিষয়ভিত্তিক সময়সূচি।')+card(a.length?`<div class="tablewrap"><table><tr><th>জামাত</th><th>বার</th><th>সময়</th><th>বিষয়</th><th>শিক্ষক</th></tr>${a.map(x=>`<tr>${['cls','day','time','subject','teacher'].map(k=>`<td>${esc(x.data[k])}</td>`).join('')}</tr>`).join('')}</table></div>`:none)},
+ async routine(){return pubRoutine()},
  async result(){
   const[c,ex]=await Promise.all([dbList('class',1),pubExams()]);CLS=c;PR=null;
   if(!ex.length||!c.length)return hd('পরীক্ষার ফলাফল','ব্যক্তিগত ফলাফল দেখুন।')+card(none);
@@ -255,7 +258,7 @@ const sendApply=()=>once(async()=>{
 });
 async function admTab(k){AT=k;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.id==='tb_'+k));
  if(k==='info'){$('#adm').innerHTML=card(form(INFO,ST)+`<p><button class="primary" onclick="saveInfo()">সংরক্ষণ করুন</button> <span class="msg" id="ad_m"></span></p>`,'মাদরাসার পরিচিতি');return}
- $('#adm').innerHTML='<div class="placeholder">লোড হচ্ছে…</div>';if(G[k])grid(k);else manager(k)}
+ $('#adm').innerHTML='<div class="placeholder">লোড হচ্ছে…</div>';if(G[k])grid(k);else if(k==='routine')rman();else manager(k)}
 const saveInfo=()=>once(async()=>{const m=$('#ad_m');try{const d=collect(INFO);m.textContent='সংরক্ষণ হচ্ছে…';await dbSave('settings',d,ST._id);await loadST();m.style.color='#08704f';m.textContent='সংরক্ষিত হয়েছে ✓'}catch(e){m.textContent=e.message}});
 let LAST=[],SC=-1,CL=[];
 async function manager(k,id,pre){
@@ -340,6 +343,52 @@ async function delItem(k,id){
   if(!confirm(m))return;
   await dbDel([...new Set(ids)]);
   if(k==='student'){CLS=await dbList('class',1);const all=await dbList('result');for(const key of new Set(all.map(exKey)))await syncExam(key,false)}manager(k)}catch(e){alert(e.message)}}
+
+/* ===== ক্লাস রুটিন: প্রতি জামাতের জন্য সময়ের ধারা (ক্লাস/বিশ্রাম/নামাজ/খাবার), আলাদা উস্তাদ, স্বয়ংক্রিয় সময় ===== */
+const DAYS=['শনিবার','রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার'],WD=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const KD={c:['📘','ক্লাস',40],b:['☕','বিশ্রাম',15],n:['🕌','নামাজ',20],m:['🍽','খাবার',30],o:['⏰','অন্যান্য',10]};
+const hm=t=>{const[a,b]=String(t||'08:00').split(':');return(+a||0)*60+(+b||0)},fm=m=>{m=(m%1440+1440)%1440;return bn(Math.floor(m/60)%12||12)+':'+bn(String(m%60).padStart(2,'0'))};
+function rtl(r){let m=hm(r.start),n=0;return(r.slots||[]).map(s=>{const a=m;m+=+s.d||0;if(s.k==='c')n++;return{...s,tm:fm(a)+' – '+fm(m),lb:s.t||(s.k==='c'?od(n)+' ক্লাস':KD[s.k][1]),end:m}})}
+const rrow=s=>`<div class="tr k${s.k}"><div class="tm">${s.tm}</div><div class="tb"><b>${KD[s.k][0]} ${esc(s.lb)}</b>${s.u?`<small>👳 ${esc(s.u)}</small>`:''}</div><span class="du">${bn(s.d)} মি.</span></div>`;
+let RFN=[];
+function rf(i){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.id==='rf_'+(i<0?'all':i)));document.querySelectorAll('.rc').forEach(e=>e.style.display=(i<0||e.dataset.n===RFN[i])?'':'none')}
+async function pubRoutine(){
+ const[a,c]=await Promise.all([dbList('routine',1),dbList('class',1)]),nw=a.filter(x=>x.data.slots),old=a.filter(x=>!x.data.slots),nm=c.map(x=>x.data.name);
+ nw.forEach(x=>nm.includes(x.data.cls)||nm.push(x.data.cls));nw.sort((p,q)=>nm.indexOf(p.data.cls)-nm.indexOf(q.data.cls));
+ const today=WD[new Date().getDay()];RFN=[...new Set(nw.map(x=>x.data.cls))];
+ const cards=nw.map(x=>{const d=x.data,s=rtl(d),n=s.filter(z=>z.k==='c').length,td=(d.days||[]).includes(today);
+  return `<div class="content-card rc" data-n="${esc(d.cls)}"${td?' style="border-color:var(--gold)"':''}><h3>🎓 ${esc(d.cls)} ${td?'<span class="tag" style="background:var(--gold);color:#3a2a00">আজ</span> ':''}<span class="tag">${bn(n)}টি ক্লাস</span></h3><p style="margin:0 0 8px">${(d.days||[]).map(z=>`<span class="tag chip"${z===today?' style="background:var(--acc);color:var(--card)"':''}>${z}</span>`).join('')}</p>${s.map(rrow).join('')}</div>`}).join('');
+ return hd('ক্লাস রুটিন','জামাত অনুযায়ী ক্লাসের সময়, উস্তাদ, বিশ্রাম, নামাজ ও খাবারের সময়সূচি।')+(nw.length?`<div class="tabs"><button class="on" id="rf_all" onclick="rf(-1)">সব</button>${RFN.map((n,i)=>`<button id="rf_${i}" onclick="rf(${i})">${esc(n)}</button>`).join('')}</div>`+cards:'')+
+ (old.length?card(`<div class="tablewrap"><table><tr><th>জামাত</th><th>বার</th><th>সময়</th><th>বিষয়</th><th>শিক্ষক</th></tr>${old.map(x=>`<tr>${['cls','day','time','subject','teacher'].map(k=>`<td>${esc(x.data[k])}</td>`).join('')}</tr>`).join('')}</table></div>`):'')+(a.length?'':card(none))
+}
+/* --- অ্যাডমিন: রুটিন সম্পাদক --- */
+let RE=null,RCL=[],RTE=[],RA=[];
+async function rman(id,copy){
+ try{[RA,RCL,RTE]=await Promise.all([dbList('routine',1),dbList('class',1),dbList('teacher',1)])}catch(e){$('#adm').innerHTML=card('তথ্য আনা যায়নি: '+esc(e.message));return}
+ if(AT!=='routine'||!$('#adm'))return;
+ if(!RCL.length){$('#adm').innerHTML=card('রুটিন বানানোর আগে "🏫 জামাত" ট্যাব থেকে জামাত যোগ করুন।');return}
+ const x=id&&RA.find(z=>z.id===id&&z.data.slots);
+ RE=x?{...JSON.parse(JSON.stringify(x.data)),id:copy?'':x.id}:{id:'',cls:RCL[0].data.name,days:DAYS.slice(0,6),start:'08:00',slots:[]};rdraw()
+}
+function rsync(){if(!RE||!$('#r_c'))return;RE.cls=$('#r_c').value;RE.start=$('#r_s').value||'08:00';RE.days=DAYS.filter((d,i)=>$('#r_d'+i).checked);RE.slots.forEach((s,i)=>{s.t=$('#s_t'+i).value.trim();s.d=Math.max(1,+$('#s_d'+i).value||1);if(s.k==='c')s.u=$('#s_u'+i).value.trim()})}
+const rrowE=(s,i)=>`<div class="tr k${s.k}" style="flex-wrap:wrap"><div class="tm">${s.tm}</div><div class="tb" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:150px"><span>${KD[s.k][0]}</span><input class="mini" id="s_t${i}" ${s.k==='c'?'list="bl"':''} value="${esc(s.t||'')}" placeholder="${s.k==='c'?'বিষয়/কিতাব':'যেমন: '+KD[s.k][1]}">${s.k==='c'?`<input class="mini" id="s_u${i}" list="tl" value="${esc(s.u||'')}" placeholder="👳 উস্তাদ">`:''}</div><div style="display:flex;gap:4px;align-items:center"><input class="mini" type="number" min="1" id="s_d${i}" value="${s.d}" style="width:64px" onchange="rsync();rdraw()"><small>মি.</small><button class="secondary" onclick="rmv(${i},-1)">↑</button><button class="secondary" onclick="rmv(${i},1)">↓</button><button class="secondary del" onclick="rmv(${i},0)">✕</button></div></div>`;
+function rdraw(){
+ const bk=RCL.find(c=>c.data.name===RE.cls)?.data.books||[],t=rtl(RE);
+ $('#adm').innerHTML=card(`<datalist id="tl">${RTE.map(x=>`<option value="${esc(x.data.name)}">`).join('')}</datalist><datalist id="bl">${bk.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
+<div class="formgrid"><div class="field"><label>জামাত</label><select id="r_c" onchange="rsync();rdraw()">${RCL.map(c=>`<option ${c.data.name===RE.cls?'selected':''}>${esc(c.data.name)}</option>`).join('')}</select></div><div class="field"><label>প্রথম ক্লাস শুরুর সময়</label><input type="time" id="r_s" value="${RE.start}" onchange="rsync();rdraw()"></div></div>
+<p style="margin:14px 0 4px;font-size:12px;color:var(--muted)">যে বারগুলোতে এই রুটিন চলবে</p><div>${DAYS.map((d,i)=>`<label class="tag chip" style="cursor:pointer;padding:7px 12px"><input type="checkbox" id="r_d${i}" ${RE.days.includes(d)?'checked':''} style="width:16px;height:16px;vertical-align:middle"> ${d}</label>`).join('')}</div>
+<p style="margin:14px 0 4px;font-size:12px;color:var(--muted)">সময়ের ধারা — সময়কাল (মিনিট) দিলেই শুরু-শেষের সময় নিজে হিসাব হবে। শুক্রবার আলাদা হলে আলাদা রুটিন বানান।</p>${t.map(rrowE).join('')||'<div class="placeholder">নিচের বোতাম দিয়ে ক্লাস, বিশ্রাম, নামাজ বা খাবার যোগ করুন, অথবা নমুনা বসান।</div>'}
+<p style="margin:12px 0 0;display:flex;gap:6px;flex-wrap:wrap">${Object.entries(KD).map(([k,v])=>`<button class="secondary" onclick="radd('${k}')">${v[0]} ${v[1]}</button>`).join('')}<button class="secondary" onclick="rtpl()">✨ ৭ ক্লাসের নমুনা</button></p>
+<p><button class="primary" onclick="rsave()">${RE.id?'হালনাগাদ করুন':'রুটিন সংরক্ষণ'}</button> ${RE.id||RE.slots.length?`<button class="secondary" onclick="rman()">বাতিল</button>`:''} <span class="msg" id="ad_m"></span></p>`,(RE.id?'সম্পাদনা: ':'নতুন রুটিন: ')+T.routine.t)+
+ card(RA.map(x=>{const d=x.data;if(!d.slots)return `<div class="row"><div>${esc(d.cls)} · ${esc(d.day)} · ${esc(d.time)} · ${esc(d.subject)} <small class="msg">(পুরনো ধরন)</small></div><div class="acts"><button class="secondary del" onclick="rdel('${x.id}')">🗑</button></div></div>`;
+  const s=rtl(d),n=s.filter(z=>z.k==='c').length;return `<div class="row"><div><b>${esc(d.cls)}</b> <span class="tag">${bn(n)}টি ক্লাস</span><br><small>${esc((d.days||[]).join('، '))} · ${fm(hm(d.start))} – ${s.length?fm(s[s.length-1].end):''}</small></div><div class="acts"><button class="secondary" onclick="rman('${x.id}')">✎</button><button class="secondary" title="অন্য জামাতের জন্য কপি" onclick="rman('${x.id}',1)">📋</button><button class="secondary del" onclick="rdel('${x.id}')">🗑</button></div></div>`}).join('')||none,'সংরক্ষিত রুটিন ('+bn(RA.length)+')')
+}
+function radd(k){rsync();RE.slots.push({k,t:'',u:'',d:KD[k][2]});rdraw()}
+function rmv(i,d){rsync();if(!d)RE.slots.splice(i,1);else{const j=i+d;if(j>=0&&j<RE.slots.length)[RE.slots[i],RE.slots[j]]=[RE.slots[j],RE.slots[i]]}rdraw()}
+function rtpl(){if(RE.slots.length&&!confirm('বর্তমান সাজানো মুছে নমুনা বসবে। ঠিক আছে?'))return;rsync();const c=()=>({k:'c',t:'',u:'',d:40}),x=(k,t,d)=>({k,t,u:'',d});RE.slots=[c(),c(),c(),x('b','বিশ্রাম',15),c(),c(),x('n','জোহরের নামাজ',20),x('m','খাবার',30),c(),c()];rdraw()}
+const rsave=()=>once(async()=>{rsync();const m=$('#ad_m');if(!RE.days.length)return m.textContent='অন্তত একটি বার নির্বাচন করুন।';if(!RE.slots.some(s=>s.k==='c'))return m.textContent='অন্তত একটি ক্লাস যোগ করুন।';
+ m.textContent='সংরক্ষণ হচ্ছে…';try{await dbSave('routine',{cls:RE.cls,days:RE.days,start:RE.start,slots:RE.slots},RE.id||undefined);await rman()}catch(e){m.textContent=e.message}});
+async function rdel(id){if(!confirm('এই রুটিন মুছে ফেলবেন?'))return;try{await dbDel(id);await rman()}catch(e){alert(e.message)}}
 
 /* ===== ফলাফল হিসাব ===== */
 const PASS=35,DIVS=[['মুমতায',80],['জা.জি.',65],['জায়্যিদ',50],['মাকবুল',35]];
