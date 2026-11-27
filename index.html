@@ -22,7 +22,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',sans-serif;transition:background .3s,color .3s}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
 .topbar{height:68px;background:linear-gradient(120deg,var(--g1),var(--g2));display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 1100px)/2));position:sticky;top:0;z-index:30;box-shadow:0 4px 20px rgba(0,0,0,.25)}
-.brand{display:flex;align-items:center;gap:11px}.madrasa-logo{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:11px}#logoTop{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.madrasa-logo{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid var(--gold)}
 .brand strong{display:block;color:#fff;font-size:18px;line-height:1.15}.brand small{color:#a6d8c3;font-size:12px}
 .top-actions{display:flex;gap:8px}.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;font-size:17px;backdrop-filter:blur(6px)}
 .layout{max-width:1100px;margin:0 auto;padding:18px 16px 40px}.main{min-width:0}
@@ -93,39 +93,56 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 </div></div>
 <div id="shw"></div>
 <nav class="bnav" id="bnav"></nav>
+<script src="config.js"></script>
 <script>
-/* ===== সেটআপ: Supabase খুললে নিচের দুইটি ঘরে বসান (README দেখুন) =====
-   ফাঁকা রাখলে সাইট "লোকাল মোড"-এ চলবে (তথ্য শুধু ওই ব্রাউজারে থাকবে) */
-const SB_URL='';          // যেমন: https://abcd1234.supabase.co
-const SB_KEY='';          // anon public key
-/* =============================================================== */
-const CLOUD=!!(SB_URL&&SB_KEY),$=s=>document.querySelector(s);
+/* ডাটাবেজের ঠিকানা config.js ফাইলে। ফাঁকা থাকলে তথ্য শুধু এই ডিভাইসে থাকে। */
+const API=String(window.API_URL||'').trim(),CLOUD=!!API,$=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const en=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)),tot=o=>{const v=Object.values(o).map(x=>parseFloat(en(x))).filter(x=>!isNaN(x));return v.length?String(Math.round(v.reduce((a,b)=>a+b,0)*100)/100):''},nb=v=>/^[\d.]+$/.test(v)?bn(v):v,avg=o=>{const v=Object.values(o).map(x=>parseFloat(en(x))).filter(x=>!isNaN(x));return v.length?String(Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)/100):''};
 let tok=localStorage.bs_tok||'',IM={},AT='info',ST={};
-const live=()=>{try{return tok&&JSON.parse(atob(tok.split('.')[1])).exp*1000>Date.now()}catch(e){return false}};
-const H=()=>({apikey:SB_KEY,Authorization:'Bearer '+(live()?tok:SB_KEY),'Content-Type':'application/json'});
+const live=()=>!!tok&&+tok.split('.')[0]>Date.now();
+async function api(action,body){
+ let j;
+ try{const r=await fetch(API,{method:'POST',body:JSON.stringify({action,token:live()?tok:'',...body})});j=await r.json()}
+ catch(e){throw new Error('ডাটাবেজে সংযোগ হয়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।')}
+ if(!j.ok){if(j.error==='auth'){logout();throw new Error('সেশন শেষ, আবার লগইন করুন')}throw new Error(j.error)}
+ return j.data
+}
+/* একই সময়ের সব পড়ার অনুরোধ একবারে পাঠানো হয়, তাই দ্রুত হয় */
+let Q=null;
+function cloudList(type){
+ if(!Q){const q=Q={types:new Set()};q.p=new Promise(r=>setTimeout(r,15)).then(()=>{Q=null;return api('list',{types:[...q.types]})})}
+ Q.types.add(type);return Q.p.then(d=>d[type].slice())
+}
 const LK='bs_items',loc=()=>{try{return JSON.parse(localStorage[LK]||'[]')}catch(e){return[]}};
 async function dbList(type,asc){
- if(!CLOUD){const a=loc().filter(x=>x.type===type).sort((x,y)=>x.created_at>y.created_at?1:-1);return asc?a:a.reverse()}
- const r=await fetch(`${SB_URL}/rest/v1/items?type=eq.${type}&order=created_at.${asc?'asc':'desc'}`,{headers:H()});
- if(!r.ok)throw new Error(r.status);return r.json();
+ const a=CLOUD?await cloudList(type):loc().filter(x=>x.type===type).sort((x,y)=>x.created_at>y.created_at?1:-1);return asc?a:a.reverse()
 }
 async function dbSave(type,data,id){
- if(!CLOUD){const a=loc();if(id&&a.find(x=>x.id===id))a.find(x=>x.id===id).data=data;else a.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),type,data,created_at:new Date().toISOString()});localStorage[LK]=JSON.stringify(a);return}
- const r=await fetch(SB_URL+'/rest/v1/items'+(id?`?id=eq.${id}`:''),{method:id?'PATCH':'POST',headers:{...H(),Prefer:'return=minimal'},body:JSON.stringify(id?{data}:{type,data})});
- if(r.status===401){logout();throw new Error('সেশন শেষ, আবার লগইন করুন')}
- if(!r.ok)throw new Error('সংরক্ষণ হয়নি ('+r.status+')');
+ if(CLOUD)return type==='admission'&&!id?api('apply',{data}):api('batch',{saves:[{type,data,id}]});
+ const a=loc();if(id&&a.find(x=>x.id===id))a.find(x=>x.id===id).data=data;else a.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),type,data,created_at:new Date().toISOString()});localStorage[LK]=JSON.stringify(a)
 }
 async function dbDel(id){
  const ids=[].concat(id);if(!ids.length)return;
- if(!CLOUD){const s=new Set(ids);localStorage[LK]=JSON.stringify(loc().filter(x=>!s.has(x.id)));return}
- for(let i=0;i<ids.length;i+=50){const r=await fetch(`${SB_URL}/rest/v1/items?id=in.(${ids.slice(i,i+50).join(',')})`,{method:'DELETE',headers:H()});if(!r.ok)throw new Error('মোছা যায়নি ('+r.status+')')}
+ if(CLOUD)return api('batch',{dels:ids});
+ const s=new Set(ids);localStorage[LK]=JSON.stringify(loc().filter(x=>!s.has(x.id)))
+}
+/* অনেক তথ্য একবারে সংরক্ষণ */
+async function dbBatch(saves,dels=[]){
+ if(!saves.length&&!dels.length)return;
+ if(CLOUD)return api('batch',{saves,dels});
+ for(const x of saves)await dbSave(x.type,x.data,x.id);await dbDel(dels)
 }
 async function login(){
- try{const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('#lg_e').value.trim(),password:$('#lg_p').value})});
- const j=await r.json();if(j.access_token){tok=j.access_token;localStorage.bs_tok=tok;go()}else $('#lg_m').textContent='ইমেইল বা পাসওয়ার্ড সঠিক নয়।'}catch(e){$('#lg_m').textContent='সংযোগ হয়নি।'}
+ const m=$('#lg_m');m.textContent='লগইন হচ্ছে…';
+ try{tok=await api('login',{password:$('#lg_p').value});localStorage.bs_tok=tok;go()}catch(e){m.textContent=e.message}
+}
+/* এই ডিভাইসে আগে জমা থাকা তথ্য ড্রাইভে পাঠানো */
+async function moveLocal(btn){
+ const m=$('#mv_m'),a=loc();btn.disabled=true;let n=0;
+ try{for(let i=0;i<a.length;i+=40){m.textContent=`পাঠানো হচ্ছে… ${bn(i)}/${bn(a.length)}`;n+=await api('import',{items:a.slice(i,i+40)})}
+  localStorage.bs_moved=1;await loadST();m.textContent=`✓ ${bn(n)}টি তথ্য ড্রাইভে যোগ হয়েছে।`;admTab(AT)}catch(e){m.textContent=e.message;btn.disabled=false}
 }
 function logout(){tok='';localStorage.removeItem('bs_tok');if(location.hash==='#admin')go()}
 
@@ -183,8 +200,8 @@ const R={
   return hd('পরীক্ষার ফলাফল','পরীক্ষা, জামাত ও রোল নম্বর দিয়ে নিজের ফলাফল দেখুন।')+card(`<div class="formgrid"><div class="field"><label>পরীক্ষা</label><select id="pr_e">${ex.map(x=>opt(x.exam_id,x.exam)).join('')}</select></div><div class="field"><label>জামাত</label><select id="pr_c">${c.map(x=>opt(x.data.name,x.data.name)).join('')}</select></div><div class="field"><label>রোল নম্বর</label><input id="pr_r" inputmode="numeric" onkeydown="if(event.key==='Enter')findResult()"></div></div><p style="margin-bottom:0"><button class="primary" onclick="findResult()">ফলাফল দেখুন</button> <span class="msg" id="pr_m"></span></p>`)+'<div id="pr_out"></div>'},
  async apply(){const cl=await dbList('class',1),f=T.admission.f.map(x=>x[0]==='cls'&&cl.length?['cls',x[1],'sel:'+cl.map(c=>c.data.name).join(',')]:x);return hd('অনলাইন ভর্তি আবেদন','ফরম পূরণ করে আবেদন জমা দিন।')+card(`<p style="font-size:13px;white-space:pre-line;margin:0">${esc(ST.admissionInfo)}</p>`,'ভর্তি তথ্য')+card(form(f,{})+`<p><button class="primary" onclick="sendApply()">আবেদন জমা দিন</button> <span class="msg" id="ap_m"></span></p>`,'আবেদন ফরম')},
  async admin(){
-  if(CLOUD&&!live())return hd('অ্যাডমিন লগইন','শুধু অনুমোদিত প্রশাসকের জন্য।')+card(`<div class="formgrid"><div class="field"><label>ইমেইল</label><input id="lg_e" type="email" autocomplete="username"></div><div class="field"><label>পাসওয়ার্ড</label><input id="lg_p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></div></div><p><button class="primary" onclick="login()">লগইন</button> <span class="msg" id="lg_m"></span></p>`);
-  return hd('অ্যাডমিন প্যানেল','সব তথ্য এখান থেকে যোগ, সম্পাদনা ও মুছুন।')+(CLOUD?`<p style="text-align:right;margin:0 0 8px"><button class="secondary" onclick="logout()">লগআউট</button></p>`:`<div class="warn">⚠️ ডাটাবেজ এখনো যুক্ত করা হয়নি, তাই এখানে যোগ করা তথ্য শুধু এই ডিভাইসে থাকবে—অন্যরা দেখতে পাবে না। ব্রাউজারের ডেটা মুছলে তথ্যও মুছে যাবে।</div>`)+`<div class="tabs">${TAB.map(k=>[k,k==='info'?'🏫 পরিচিতি':(T[k]?T[k].t:G[k])]).map(([k,l])=>`<button id="tb_${k}" onclick="admTab('${k}')">${l}</button>`).join('')}</div><div id="adm"></div>`;
+  if(CLOUD&&!live())return hd('অ্যাডমিন লগইন','শুধু অনুমোদিত প্রশাসকের জন্য।')+card(`<div class="formgrid"><div class="field"><label>পাসওয়ার্ড</label><input id="lg_p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></div></div><p><button class="primary" onclick="login()">লগইন</button> <span class="msg" id="lg_m"></span></p>`);
+  return hd('অ্যাডমিন প্যানেল','সব তথ্য এখান থেকে যোগ, সম্পাদনা ও মুছুন।')+(CLOUD?`<p style="text-align:right;margin:0 0 8px"><button class="secondary" onclick="logout()">লগআউট</button></p>${loc().length&&!localStorage.bs_moved?`<div class="warn">এই ডিভাইসে আগের ${bn(loc().length)}টি তথ্য আছে। <button class="secondary" onclick="moveLocal(this)">ড্রাইভে পাঠান</button> <span class="msg" id="mv_m"></span></div>`:''}`:`<div class="warn">⚠️ ডাটাবেজ এখনো যুক্ত করা হয়নি, তাই এখানে যোগ করা তথ্য শুধু এই ডিভাইসে থাকবে—অন্যরা দেখতে পাবে না। ব্রাউজারের ডেটা মুছলে তথ্যও মুছে যাবে।</div>`)+`<div class="tabs">${TAB.map(k=>[k,k==='info'?'🏫 পরিচিতি':(T[k]?T[k].t:G[k])]).map(([k,l])=>`<button id="tb_${k}" onclick="admTab('${k}')">${l}</button>`).join('')}</div><div id="adm"></div>`;
  }
 };
 function form(f,d){IM={};return `<div class="formgrid">`+f.map(([k,l,t])=>{let v=esc(d[k]||''),i;
@@ -197,18 +214,21 @@ function form(f,d){IM={};return `<div class="formgrid">`+f.map(([k,l,t])=>{let v
 function collect(f){const o={};f.forEach(([k,,t])=>{o[k]=t==='tags'?(tagAdd(k),IM[k]):t==='img'?IM[k]||'':($('#f_'+k).value||'').trim()});return o}
 function pick(el,k){const f=el.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('ছবি নির্বাচন করুন');el.value='';return}
  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=k==='logo'?320:480,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);IM[k]=k==='logo'?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.8);const p=$('#pv_'+k);p.src=IM[k];p.style.display='block'};im.src=r.result};r.readAsDataURL(f)}
-async function sendApply(){
+let BUSY=false;
+async function once(fn){if(BUSY)return;BUSY=true;try{await fn()}finally{BUSY=false}}
+const sendApply=()=>once(async()=>{
  const m=t=>$('#ap_m').textContent=t,d=collect(T.admission.f);if(!d.name||!d.phone)return m('শিক্ষার্থীর নাম ও মোবাইল নম্বর দিন।');
- try{await dbSave('admission',d);$('#view').innerHTML=hd('জাজাকাল্লাহু খাইরান','আপনার আবেদন জমা হয়েছে।')+card('মাদরাসা কর্তৃপক্ষ দেওয়া মোবাইল নম্বরে যোগাযোগ করবেন।')}catch(e){m('জমা হয়নি: '+e.message)}
-}
+ m('জমা হচ্ছে…');try{await dbSave('admission',d);$('#view').innerHTML=hd('জাজাকাল্লাহু খাইরান','আপনার আবেদন জমা হয়েছে।')+card('মাদরাসা কর্তৃপক্ষ দেওয়া মোবাইল নম্বরে যোগাযোগ করবেন।')}catch(e){m('জমা হয়নি: '+e.message)}
+});
 async function admTab(k){AT=k;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.id==='tb_'+k));
  if(k==='info'){$('#adm').innerHTML=card(form(INFO,ST)+`<p><button class="primary" onclick="saveInfo()">সংরক্ষণ করুন</button> <span class="msg" id="ad_m"></span></p>`,'মাদরাসার পরিচিতি');return}
- if(G[k])grid(k);else manager(k)}
-async function saveInfo(){try{await dbSave('settings',collect(INFO),ST._id);await loadST();$('#ad_m').style.color='#08704f';$('#ad_m').textContent='সংরক্ষিত হয়েছে ✓'}catch(e){$('#ad_m').textContent=e.message}}
+ $('#adm').innerHTML='<div class="placeholder">লোড হচ্ছে…</div>';if(G[k])grid(k);else manager(k)}
+const saveInfo=()=>once(async()=>{const m=$('#ad_m');try{const d=collect(INFO);m.textContent='সংরক্ষণ হচ্ছে…';await dbSave('settings',d,ST._id);await loadST();m.style.color='#08704f';m.textContent='সংরক্ষিত হয়েছে ✓'}catch(e){m.textContent=e.message}});
 let LAST=[],SC=-1,CL=[];
 async function manager(k,id,pre){
  const s=T[k];let a=[],cl=[],st=[],f=s.f;
- try{a=await dbList(k,k==='class');if(k==='student'||k==='class')cl=k==='class'?a:await dbList('class',1);if(k==='class')st=await dbList('student')}catch(e){$('#adm').innerHTML=card('তথ্য আনা যায়নি: '+e.message);return}
+ try{[a,cl,st]=await Promise.all([dbList(k,k==='class'),k==='student'||k==='class'?dbList('class',1):[],k==='class'?dbList('student'):[]])}catch(e){if($('#adm'))$('#adm').innerHTML=card('তথ্য আনা যায়নি: '+esc(e.message));return}
+ if(AT!==k||!$('#adm'))return;
  if(k==='student'){if(!cl.length){$('#adm').innerHTML=card('ছাত্র যোগ করার আগে "🏫 জামাত" ট্যাব থেকে অন্তত একটি জামাত যোগ করুন।');return}
   f=f.map(x=>x[0]==='cls'?['cls','জামাত','sel:'+cl.map(c=>c.data.name).join(',')]:x);
   const ix=n=>cl.findIndex(c=>c.data.name===n);a.sort((x,y)=>ix(x.data.cls)-ix(y.data.cls)||(+x.data.roll||0)-(+y.data.roll||0))}
@@ -218,7 +238,8 @@ async function manager(k,id,pre){
 let RES=[],CLS=[],GE='',GM=new Date().toISOString().slice(0,7),PAY=[],RS=[],RN='';
 async function grid(k){
  const y=scrollY,A=$('#adm');let cl,st,ex,pay,res=[];
- try{[cl,st,ex]=await Promise.all([dbList('class',1),dbList('student',1),dbList('exam')]);pay=await dbList(k==='salary'?'salary':'examfee');if(k==='result')res=await dbList('result')}catch(e){A.innerHTML=card('তথ্য আনা যায়নি: '+e.message);return}
+ try{[cl,st,ex,pay,res]=await Promise.all([dbList('class',1),dbList('student',1),dbList('exam'),dbList(k==='salary'?'salary':'examfee'),k==='result'?dbList('result'):[]])}catch(e){A.innerHTML=card('তথ্য আনা যায়নি: '+esc(e.message));return}
+ if(AT!==k||!A.isConnected)return;
  if(!st.length){A.innerHTML=card('আগে "🏫 জামাত" ও "🎓 ছাত্র" ট্যাব থেকে জামাত ও ছাত্র যোগ করুন।');return}
  if(k!=='salary'&&!ex.length){A.innerHTML=card('আগে "📆 পরীক্ষা" ট্যাব থেকে পরীক্ষা যোগ করুন।');return}
  if(k!=='salary'&&!ex.find(x=>x.id===GE))GE=ex[0].id;
@@ -250,11 +271,11 @@ async function saveRes(){
  const m=$('#gr_m');
  for(const{s,bk}of RS)for(let j=0;j<bk.length;j++){const el=$('#m_'+s.id+'_'+j),v=el.value.trim();if(v&&markOf(v)===null){m.textContent=`${s.data.name} — "${bk[j]}": ০ থেকে ১০০ এর মধ্যে নম্বর, অ অথবা স্থগিত লিখুন।`;el.focus();return}}
  m.textContent='সংরক্ষণ হচ্ছে…';
- try{for(const{s,r,bk}of RS){const base={exam:RN,examId:GE,sid:s.id,cls:s.data.cls,roll:s.data.roll,name:s.data.name,father:s.data.father||''},same=r&&['cls','roll','name','father'].every(f=>(r.data[f]||'')===(base[f]||''));let d=null;
+ try{const ops=[],dels=[];for(const{s,r,bk}of RS){const base={exam:RN,examId:GE,sid:s.id,cls:s.data.cls,roll:s.data.roll,name:s.data.name,father:s.data.father||''},same=r&&['cls','roll','name','father'].every(f=>(r.data[f]||'')===(base[f]||''));let d=null;
   if(bk.length){const subs={};bk.forEach((b,j)=>{const v=($('#m_'+s.id+'_'+j).value||'').trim();if(v)subs[b]=v});if(Object.keys(subs).length){if(same&&stable(r.data.subs)===stable(subs))continue;d={...base,subs,marks:tot(subs),avg:avg(subs)}}}
   else{const v=($('#m_'+s.id).value||'').trim();if(v){if(same&&r.data.marks===v)continue;d={...base,marks:v}}}
-  if(d)await dbSave('result',d,r?r.id:undefined);else if(r)await dbDel(r.id)}
-  await syncExam(GE,true);await grid('result');$('#gr_m').textContent='সংরক্ষিত হয়েছে ✓'}catch(e){m.textContent=e.message}}
+  if(d)ops.push({type:'result',data:d,id:r?r.id:undefined});else if(r)dels.push(r.id)}
+  await dbBatch(ops,dels);await syncExam(GE,true);await grid('result');$('#gr_m').textContent='সংরক্ষিত হয়েছে ✓'}catch(e){m.textContent=e.message}}
 function tagDraw(k){const b=$('#tg_'+k);if(b)b.innerHTML=(IM[k].map((v,i)=>`<span class="tag chip">${esc(v)} <b style="cursor:pointer;margin-left:4px" onclick="tagDel('${k}',${i})">×</b></span>`).join('')||'<small style="color:var(--muted)">এখনো কোনো কিতাব যোগ হয়নি</small>')+(IM[k].length?`<div style="width:100%;font-size:12px;color:var(--muted)">মোট ${bn(IM[k].length)}টি কিতাব যোগ হয়েছে</div>`:'')}
 function tagAdd(k){const el=$('#f_'+k);if(!el)return;el.value.split(/[,\n،;]+/).map(x=>x.trim()).filter(Boolean).forEach(v=>{if(!IM[k].includes(v))IM[k].push(v)});el.value='';tagDraw(k)}
 function tagDel(k,i){IM[k].splice(i,1);tagDraw(k)}
@@ -272,7 +293,7 @@ function toStudent(id){const d=LAST.find(x=>x.id===id).data;AT='student';documen
 function fc(i){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.id==='fc_'+(i<0?'all':i)));document.querySelectorAll('.cs').forEach(e=>e.style.display=(i<0||+e.dataset.i===i)?'':'none')}
 function sq(v){v=v.toLowerCase();document.querySelectorAll('.st').forEach(e=>e.style.display=e.dataset.q.includes(v)?'':'none')}
 async function saveItem(k,id){const d=collect(T[k].f),m=$('#ad_m');if(k==='class')d.name=d.name.replace(/,/g,' ');if(!d[T[k].req||T[k].f[0][0]])return m.textContent='প্রথম ঘরটি পূরণ করুন।';
- try{await dbSave(k,d,id||undefined);manager(k)}catch(e){m.textContent=e.message}}
+ await once(async()=>{m.textContent='সংরক্ষণ হচ্ছে…';try{await dbSave(k,d,id||undefined);await manager(k)}catch(e){m.textContent=e.message}})}
 async function delItem(k,id){
  let ids=[id],m='মুছে ফেলবেন?';
  try{
@@ -321,16 +342,15 @@ function calcExam(all,key,current){
 /* হিসাব করা ফলাফল সংরক্ষণ — ব্যক্তিগত ফলাফলে এটিই দেখানো হয় */
 async function syncExam(key,current){
  const all=await dbList('result',1),old=new Map(all.map(r=>[r.id,stable(r.data)]));
- for(const g of calcExam(all,key,current))for(const r of g.rows)if(old.get(r.id)!==stable(r.data))await dbSave('result',r.data,r.id);
+ await dbBatch(calcExam(all,key,current).flatMap(g=>g.rows).filter(r=>old.get(r.id)!==stable(r.data)).map(r=>({type:'result',data:r.data,id:r.id})));
 }
 function sheetAll(){const o=CLS.map(c=>c.data.name),a=calcExam(RES,GE,false).sort((p,q)=>o.indexOf(p.cls)-o.indexOf(q.cls)).flatMap(g=>g.rows.sort((p,q)=>(+en(p.data.roll)||0)-(+en(q.data.roll)||0)));a.length?showSh(a):alert('এই পরীক্ষার কোনো ফলাফল এখনো সংরক্ষণ করা হয়নি')}
 function sheet(id){const x=RES.find(r=>r.id===id);if(!x)return;const g=calcExam(RES,exKey(x),false).find(g=>g.cls===x.data.cls);showSh([g.rows.find(r=>r.id===id)])}
 
 /* ===== ব্যক্তিগত ফলাফল ===== */
 let PR=null;
-async function rpc(fn,body){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:H(),body:JSON.stringify(body||{})});if(!r.ok)throw new Error(r.status);return r.json()}
 async function pubExams(){
- if(CLOUD)return rpc('result_exams');
+ if(CLOUD)return api('result_exams');
  const m=new Map();(await dbList('result')).forEach(r=>m.has(exKey(r))||m.set(exKey(r),{exam_id:exKey(r),exam:r.data.exam}));return[...m.values()]
 }
 const rollKey=v=>en(String(v??'').trim()).replace(/^0+(?=\d)/,'');
@@ -339,7 +359,7 @@ async function findResult(){
  if(!roll)return m.textContent='রোল নম্বর লিখুন।';
  m.textContent='খোঁজা হচ্ছে…';
  try{
-  if(CLOUD)PR=await rpc('result_lookup',{p_exam:e,p_cls:c,p_roll:roll});
+  if(CLOUD)PR=await api('result_lookup',{exam:e,cls:c,roll});
   else{const all=await dbList('result',1),x=all.find(r=>exKey(r)===e&&r.data.cls===c&&rollKey(r.data.roll)===roll);if(x)PR=x.data.calc?x:calcExam(all,e,false).find(g=>g.cls===c).rows.find(r=>r.id===x.id)}
   if(!PR)return m.textContent='এই তথ্যে কোনো ফলাফল পাওয়া যায়নি। পরীক্ষা, জামাত ও রোল মিলিয়ে দেখুন।';
   m.textContent='';o.innerHTML=shHTML(PR)+`<p style="text-align:center"><button class="primary" onclick="showSh([PR])">🖨 প্রিন্ট / PDF সংরক্ষণ</button></p>`
@@ -426,18 +446,24 @@ function makePDF(pages){
 }
 function pdfDown(){const a=document.createElement('a');a.href=URL.createObjectURL(makePDF(PAGES));a.download=PFILE;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 
+/* অ্যাডমিন প্যানেল গোপন: উপরের লোগোতে পরপর ৫ বার টাচ করলে খোলে */
+let ADM=false,TAPS=0,TAPT=0,NAV=0;
+$('#logoTop').addEventListener('click',()=>{const t=Date.now();TAPS=t-TAPT<1500?TAPS+1:1;TAPT=t;
+ if(TAPS<5)return;TAPS=0;ADM=true;if(location.hash==='#admin')go();else location.hash='admin'});
 async function go(){
- const h=location.hash.slice(1)||'home',pg=R[h]?h:'home';
+ const h=location.hash.slice(1)||'home';let pg=R[h]?h:'home';
+ if(pg==='admin'&&!ADM){history.replaceState(null,'','#home');pg='home'}
+ if(pg!=='admin')ADM=false;
  document.querySelectorAll('.nav,.bi').forEach(n=>n.classList.toggle('active',n.dataset.p===pg));
  $('#sidebar').classList.remove('open');$('#view').innerHTML='<div class="placeholder">লোড হচ্ছে…</div>';
- try{$('#view').innerHTML=await R[pg]()}catch(e){$('#view').innerHTML=card('তথ্য লোড করা যায়নি। ইন্টারনেট বা Supabase সেটিং পরীক্ষা করুন।')}
+ const my=++NAV;try{const html=await R[pg]();if(my!==NAV)return;$('#view').innerHTML=html}catch(e){if(my!==NAV)return;$('#view').innerHTML=card('তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।')}
  if(pg==='admin'&&(!CLOUD||live()))admTab(AT);
  if(pg==='student'){fc(SC);SC=-1}
  scrollTo({top:0})}
 function toggleMenu(){$('#sidebar').classList.toggle('open')}
 document.addEventListener('click',e=>{const m=$('#sidebar');if(m.classList.contains('open')&&!m.contains(e.target)&&!e.target.closest('.menu-trigger'))m.classList.remove('open')});
 const nv=p=>`<div class="nav" data-p="${p[0]}" onclick="location.hash='${p[0]}';$('#sidebar').classList.remove('open')"><span class="ico">${p[2]}</span> ${p[1]}</div>`;
-$('#navs').innerHTML='<div class="side-label">প্রধান মেনু</div>'+P.slice(0,-1).map(nv).join('')+'<div class="side-label">অন্যান্য</div>'+nv(P[P.length-1]);
+$('#navs').innerHTML='<div class="side-label">প্রধান মেনু</div>'+P.slice(0,-1).map(nv).join('');
 addEventListener('hashchange',go);
 const FB='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0b5a45"/><text x="50" y="70" font-size="64" text-anchor="middle" fill="#e3b95b">۞</text></svg>');
 addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&!i.dataset.f){i.dataset.f=1;i.src=FB}},true);

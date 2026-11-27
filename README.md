@@ -22,13 +22,18 @@
 | `logo.jpg`, `director.jpg` | লোগো ও পরিচালকের ছবি |
 | `icon-*.png`, `apple-touch-icon.png`, `favicon.*` | অ্যাপ ও ব্রাউজারের আইকন |
 | `manifest.webmanifest`, `sw.js` | অ্যাপ হিসেবে ইনস্টল ও অফলাইনে খোলা |
-| `result-security.sql` | পরে ডাটাবেজ যুক্ত করার সময় লাগবে |
+| `config.js` | ডাটাবেজের লিংক |
 
-## ডাটাবেজ (এখনো যুক্ত হয়নি)
+## ডাটাবেজ (Google Drive + Apps Script)
 
-- অ্যাডমিন প্যানেলে যোগ করা তথ্য (ছাত্র, ফলাফল, নোটিশ ইত্যাদি) **শুধু ওই ডিভাইসের ব্রাউজারে** থাকে। অন্য কেউ দেখতে পাবে না।
-- ব্রাউজারের ডেটা মুছলে বা অ্যাপের স্টোরেজ পরিষ্কার করলে তথ্য হারিয়ে যাবে।
-- পরে Supabase যুক্ত করতে হলে টেবিল ও Row Level Security সেট করে `index.html`-এর `SB_URL` ও `SB_KEY` (শুধু *anon public* key) বসান, তারপর `result-security.sql` চালান। `service_role` key কখনো এখানে দেবেন না।
+1. [script.google.com](https://script.google.com) → **New project**। আগের লেখা মুছে `apps-script-Code.txt`-এর পুরো কোড বসান।
+2. কোডের `ADMIN_PASSWORD` ঘরে নিজের পাসওয়ার্ড দিন, **Save** করুন, `setup` বেছে **Run** চাপুন ও অনুমতি দিন।
+3. **Deploy → New deployment → Web app**। *Execute as*: **Me**, *Who has access*: **Anyone**।
+4. পাওয়া `/exec` লিংকটি `config.js`-এ বসান।
+
+পাসওয়ার্ডসহ Apps Script কোড এই রিপোজিটরিতে রাখবেন না। কোড বদলালে **Deploy → Manage deployments → Edit → New version** দিন, তাহলে লিংক একই থাকবে।
+
+`config.js` ফাঁকা থাকলে তথ্য শুধু ওই ডিভাইসে থাকে।
 
 ## ফাইল বদলালে
 

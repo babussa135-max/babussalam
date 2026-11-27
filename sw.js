@@ -1,6 +1,6 @@
 // অ্যাপ অফলাইনেও খোলার জন্য। অনলাইনে থাকলে সবসময় নতুন ফাইল আনা হয়।
-const CACHE='bs-v1';
-const FILES=['./','index.html','manifest.webmanifest','logo.jpg','director.jpg','icon-192.png','icon-512.png','favicon.png','favicon.ico'];
+const CACHE='bs-v2';
+const FILES=['./','index.html','config.js','manifest.webmanifest','logo.jpg','director.jpg','icon-192.png','icon-512.png','favicon.png','favicon.ico'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('bs-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
