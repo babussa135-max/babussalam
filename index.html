@@ -120,6 +120,16 @@ const idb=(m,v)=>IDBP.then(d=>d?new Promise(r=>{try{const s=d.transaction('k',m=
 const READY=idb('get').then(v=>{if(v&&typeof v==='object')MC={...v,...MC}}).catch(()=>{});
 const saveC=()=>{const o={};PUBT.forEach(t=>{if(MC[t])o[t]=MC[t]});idb('set',o)};
 const inval=r=>{MC={};idb('clear');return r};
+function afterWrite(saves=[],dels=[]){
+ const ds=new Set(dels);
+ for(const t of Object.keys(MC)){const c=MC[t];if(!c)continue;
+  if(ds.size)c.d=c.d.filter(x=>!ds.has(x.id));
+  for(const sv of saves)if(sv.type===t&&sv.id){const it=c.d.find(x=>x.id===sv.id);if(it)it.data=sv.data;else{delete MC[t];break}}
+  if(MC[t])c.t=0}
+ for(const sv of saves)if(!sv.id)delete MC[sv.type];
+ saveC()
+}
+const ADMT=['admission','result','examfee','salary'],admPre=()=>{if(CLOUD&&live())ADMT.forEach(t=>cloudList(t).catch(()=>{}))};
 function refresh(){clearTimeout(RT);RT=setTimeout(()=>{const h=location.hash.slice(1)||'home';if(!['home','about','notice','student','teacher','routine'].includes(h))return;loadST().then(()=>go(1))},150)}
 /* একই সময়ের সব পড়ার অনুরোধ একবারে পাঠানো হয়, তাই দ্রুত হয় */
 function fetchType(type){
@@ -135,7 +145,7 @@ function bgFetch(type){
 }
 async function cloudList(type){
  await READY;const c=MC[type];
- if(c&&!ADM){if(Date.now()-c.t>FRESH_MS)bgFetch(type);return c.d.slice()}
+ if(c){if(Date.now()-c.t>FRESH_MS)bgFetch(type);return c.d.slice()}
  try{const d=await fetchType(type);CHG.delete(type);return d}catch(e){if(c)return c.d.slice();throw e}
 }
 const LK='bs_items',loc=()=>{try{return JSON.parse(localStorage[LK]||'[]')}catch(e){return[]}};
@@ -143,29 +153,29 @@ async function dbList(type,asc){
  const a=CLOUD?await cloudList(type):loc().filter(x=>x.type===type).sort((x,y)=>x.created_at>y.created_at?1:-1);return asc?a:a.reverse()
 }
 async function dbSave(type,data,id){
- if(CLOUD)return(type==='admission'&&!id?api('apply',{data}):api('batch',{saves:[{type,data,id}]})).then(inval);
+ if(CLOUD)return(type==='admission'&&!id?api('apply',{data}):api('batch',{saves:[{type,data,id}]})).then(r=>{afterWrite([{type,data,id}]);return r});
  const a=loc();if(id&&a.find(x=>x.id===id))a.find(x=>x.id===id).data=data;else a.push({id:Date.now()+''+Math.random().toString(36).slice(2,7),type,data,created_at:new Date().toISOString()});localStorage[LK]=JSON.stringify(a)
 }
 async function dbDel(id){
  const ids=[].concat(id);if(!ids.length)return;
- if(CLOUD)return api('batch',{dels:ids}).then(inval);
+ if(CLOUD)return api('batch',{dels:ids}).then(r=>{afterWrite([],ids);return r});
  const s=new Set(ids);localStorage[LK]=JSON.stringify(loc().filter(x=>!s.has(x.id)))
 }
 /* অনেক তথ্য একবারে সংরক্ষণ */
 async function dbBatch(saves,dels=[]){
  if(!saves.length&&!dels.length)return;
- if(CLOUD)return api('batch',{saves,dels}).then(inval);
+ if(CLOUD)return api('batch',{saves,dels}).then(r=>{afterWrite(saves,dels);return r});
  for(const x of saves)await dbSave(x.type,x.data,x.id);await dbDel(dels)
 }
 async function login(){
  const m=$('#lg_m');m.textContent='লগইন হচ্ছে…';
- try{tok=await api('login',{password:$('#lg_p').value});localStorage.bs_tok=tok;go()}catch(e){m.textContent=e.message}
+ try{tok=await api('login',{password:$('#lg_p').value});localStorage.bs_tok=tok;admPre();go()}catch(e){m.textContent=e.message}
 }
 /* এই ডিভাইসে আগে জমা থাকা তথ্য ড্রাইভে পাঠানো */
 async function moveLocal(btn){
  const m=$('#mv_m'),a=loc();btn.disabled=true;let n=0;
  try{for(let i=0;i<a.length;i+=40){m.textContent=`পাঠানো হচ্ছে… ${bn(i)}/${bn(a.length)}`;n+=await api('import',{items:a.slice(i,i+40)})}
-  localStorage.bs_moved=1;await loadST();m.textContent=`✓ ${bn(n)}টি তথ্য ড্রাইভে যোগ হয়েছে।`;admTab(AT)}catch(e){m.textContent=e.message;btn.disabled=false}
+  localStorage.bs_moved=1;inval();await loadST();m.textContent=`✓ ${bn(n)}টি তথ্য ড্রাইভে যোগ হয়েছে।`;admTab(AT)}catch(e){m.textContent=e.message;btn.disabled=false}
 }
 function logout(){tok='';MC={};idb('clear');localStorage.removeItem('bs_tok');if(location.hash==='#admin')go()}
 
@@ -472,7 +482,7 @@ function pdfDown(){const a=document.createElement('a');a.href=URL.createObjectUR
 /* অ্যাডমিন প্যানেল গোপন: উপরের লোগোতে পরপর ৫ বার টাচ করলে খোলে */
 let ADM=false,TAPS=0,TAPT=0,NAV=0;
 $('#logoTop').addEventListener('click',()=>{const t=Date.now();TAPS=t-TAPT<1500?TAPS+1:1;TAPT=t;
- if(TAPS<5)return;TAPS=0;ADM=true;if(location.hash==='#admin')go();else location.hash='admin'});
+ if(TAPS<5)return;TAPS=0;ADM=true;admPre();if(location.hash==='#admin')go();else location.hash='admin'});
 async function go(silent){
  const h=location.hash.slice(1)||'home';let pg=R[h]?h:'home';
  if(pg==='admin'&&!ADM){history.replaceState(null,'','#home');pg='home'}
