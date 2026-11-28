@@ -8,8 +8,8 @@
 <meta name="description" content="বাবুস সালাম বালিকা মাদরাসা — পরিচিতি, নোটিশ, ভর্তি ও ফলাফল">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&display=swap"></noscript>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -22,7 +22,7 @@
 :root{--bg:#eaf1ed;--card:#fff;--ink:#10261e;--muted:#667a70;--line:#dbe6e0;--soft:#e2f1ea;--acc:#0b7658;--g1:#04261f;--g2:#0b5a45;--g3:#14966f;--gold:#e3b95b;--shadow:0 10px 30px rgba(6,40,30,.10)}
 [data-theme=dark]{--bg:#06120e;--card:#0e211a;--ink:#e6f2eb;--muted:#8da598;--line:#1a3328;--soft:#133026;--acc:#5fd1a8;--shadow:0 10px 30px rgba(0,0,0,.5)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri','Noto Sans Bengali','Nirmala UI','Kalpurush','Siyam Rupali',system-ui,sans-serif;transition:background .3s,color .3s}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tiro Bangla','Noto Serif Bengali','Noto Sans Bengali','Nirmala UI','Kalpurush','Siyam Rupali',serif;transition:background .3s,color .3s}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
 .topbar{height:68px;background:linear-gradient(120deg,var(--g1),var(--g2));display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 1100px)/2));position:sticky;top:0;z-index:30;box-shadow:0 4px 20px rgba(0,0,0,.25)}
 .brand{display:flex;align-items:center;gap:11px}#logoTop{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.madrasa-logo{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid var(--gold)}
@@ -237,7 +237,7 @@ const R={
   PX=ex.map(x=>{const e=el.find(z=>z.id===x.exam_id)||el.find(z=>z.data.name===x.exam);return{...x,y:(e?examYear(e.data):examYear({name:x.exam}))||'অন্যান্য'}});
   const ys=[...new Set(PX.map(x=>x.y))].sort(yCmp),ay=activeYear()?.name,dy=ys.includes(ay)?ay:ys[0];
   const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
-  return hd('পরীক্ষার ফলাফল','সন, পরীক্ষা, জামাত ও রোল নম্বর দিয়ে নিজের ফলাফল দেখুন।')+card(`<div class="formgrid"><div class="field"><label>সন (শিক্ষাবর্ষ)</label><select id="pr_y" onchange="prYear()">${ys.map(y=>opt(y,y,y===dy)).join('')}</select></div><div class="field"><label>পরীক্ষা</label><select id="pr_e">${prOpts(dy)}</select></div><div class="field"><label>জামাত</label><select id="pr_c">${c.map(x=>opt(x.data.name,x.data.name)).join('')}</select></div><div class="field"><label>রোল নম্বর</label><input id="pr_r" inputmode="numeric" onkeydown="if(event.key==='Enter')findResult()"></div></div><p style="margin-bottom:0"><button class="primary" onclick="findResult()">ফলাফল দেখুন</button> <span class="msg" id="pr_m"></span></p>`)+'<div id="pr_out"></div>'},
+  return hd('পরীক্ষার ফলাফল','সন, পরীক্ষা, জামাত ও রোল নম্বর দিয়ে নিজের ফলাফল দেখুন।')+card(`<div class="formgrid"><div class="field"><label>সন (শিক্ষাবর্ষ)</label><select id="pr_y" onchange="prYear()">${ys.map(y=>opt(y,y,y===dy)).join('')}</select></div><div class="field"><label>পরীক্ষা</label><select id="pr_e">${prOpts(dy)}</select></div><div class="field"><label>জামাত</label><select id="pr_c">${c.map(x=>opt(x.data.name,x.data.name)).join('')}</select></div><div class="field"><label>রোল নম্বর</label><input id="pr_r" inputmode="numeric" data-bn onkeydown="if(event.key==='Enter')findResult()"></div></div><p style="margin-bottom:0"><button class="primary" onclick="findResult()">ফলাফল দেখুন</button> <span class="msg" id="pr_m"></span></p>`)+'<div id="pr_out"></div>'},
  async attendance(){
   const d=await loadAtt();AD=d;const{cl,st,at,err}=d,nm=cl.map(x=>x.data.name);
   st.forEach(x=>{const n=x.data.cls||'অন্যান্য';nm.includes(n)||nm.push(n)});
@@ -256,14 +256,16 @@ const R={
   return hd('অ্যাডমিন প্যানেল','সব তথ্য এখান থেকে যোগ, সম্পাদনা ও মুছুন।')+(CLOUD?`<p style="text-align:right;margin:0 0 8px"><button class="secondary" onclick="logout()">লগআউট</button></p>${loc().length&&!localStorage.bs_moved?`<div class="warn">এই ডিভাইসে আগের ${bn(loc().length)}টি তথ্য আছে। <button class="secondary" onclick="moveLocal(this)">ড্রাইভে পাঠান</button> <span class="msg" id="mv_m"></span></div>`:''}`:`<div class="warn">⚠️ ডাটাবেজ এখনো যুক্ত করা হয়নি, তাই এখানে যোগ করা তথ্য শুধু এই ডিভাইসে থাকবে—অন্যরা দেখতে পাবে না। ব্রাউজারের ডেটা মুছলে তথ্যও মুছে যাবে।</div>`)+`<div class="tabs">${TAB.map(k=>[k,k==='info'?'🏫 পরিচিতি':(T[k]?T[k].t:G[k])]).map(([k,l])=>`<button id="tb_${k}" onclick="admTab('${k}')">${l}</button>`).join('')}</div><div id="adm"></div>`;
  }
 };
+const NUMK=['roll','phone','students'];
 function form(f,d){IM={};return `<div class="formgrid">`+f.map(([k,l,t])=>{let v=esc(d[k]||''),i;
  if(t==='area')i=`<textarea id="f_${k}">${v}</textarea>`;
  else if(t==='img'){IM[k]=d[k]||'';i=`<input type="file" accept="image/*" onchange="pick(this,'${k}')"><img id="pv_${k}" class="photo-preview" style="display:${d[k]?'block':'none'}" src="${v}" alt="">`}
  else if(t==='tags'){IM[k]=Array.isArray(d[k])?[...d[k]]:[];i=`<div class="tagbox" id="tg_${k}"></div><textarea id="f_${k}" rows="3" placeholder="একাধিক কিতাব লিখুন — প্রতি লাইনে একটি, অথবা কমা (,) দিয়ে আলাদা করে"></textarea><p style="margin:8px 0 0"><button type="button" class="secondary" onclick="tagAdd('${k}')">➕ কিতাবগুলো যোগ করুন</button></p>`;setTimeout(()=>tagDraw(k),0)}
  else if(t&&t.startsWith('sel:'))i=`<select id="f_${k}">${t.slice(4).split(',').map(o=>`<option ${o===d[k]?'selected':''}>${o}</option>`).join('')}</select>`;
+ else if(t==='number'||NUMK.includes(k))i=`<input id="f_${k}" type="text" inputmode="${k==='phone'?'tel':'numeric'}" data-bn value="${bn(v)}">`;
  else i=`<input id="f_${k}" type="${t||'text'}" value="${v}">`;
  return `<div class="field ${t==='area'||t==='img'||t==='tags'?'photo-field':''}"><label>${l}</label>${i}</div>`}).join('')+`</div>`}
-function collect(f){const o={};f.forEach(([k,,t])=>{o[k]=t==='tags'?(tagAdd(k),IM[k]):t==='img'?IM[k]||'':($('#f_'+k).value||'').trim()});return o}
+function collect(f){const o={};f.forEach(([k,,t])=>{o[k]=t==='tags'?(tagAdd(k),IM[k]):t==='img'?IM[k]||'':(t==='number'||NUMK.includes(k))?en(($('#f_'+k).value||'').trim()):($('#f_'+k).value||'').trim()});return o}
 function pick(el,k){const f=el.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('ছবি নির্বাচন করুন');el.value='';return}
  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=k==='logo'?320:360,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);IM[k]=k==='logo'?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.72);const p=$('#pv_'+k);p.src=IM[k];p.style.display='block'};im.src=r.result};r.readAsDataURL(f)}
 let BUSY=false;
@@ -287,7 +289,7 @@ async function manager(k,id,pre){
  if(k==='exam'&&YRS().length)f=f.map(x=>x[0]==='year'?['year',x[1],'sel:,'+YRS().map(y=>y.name.replace(/,/g,' ')).join(',')]:x);
  LAST=a;const e=id&&a.find(x=>x.id===id);
  $('#adm').innerHTML=(s.view?'':card(form(f,e?e.data:(pre||(k==='notice'?{date:new Date().toISOString().slice(0,10)}:k==='exam'?{year:activeYear()?.name||''}:{})))+`<p><button class="primary" onclick="saveItem('${k}','${e?e.id:''}')">${e?'হালনাগাদ করুন':'যোগ করুন'}</button> ${e||pre?`<button class="secondary" onclick="manager('${k}')">বাতিল</button>`:''} <span class="msg" id="ad_m"></span></p>`,(e?'সম্পাদনা: ':'নতুন যোগ: ')+s.t))+
- card((a.length>6?`<input class="search" placeholder="খুঁজুন…" oninput="const q=this.value.toLowerCase();document.querySelectorAll('#adm .row').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')">`:'')+a.map(x=>`<div class="row"><div style="display:flex;gap:10px;align-items:center">${x.data.photo?`<img src="${esc(x.data.photo)}" alt="">`:''}<div>${s.lbl(x.data)}${k==='class'?` <span class="tag">${bn(st.filter(z=>z.data.cls===x.data.name).length)} জন</span>`:''}</div></div><div class="acts">${s.view?`<button class="secondary" title="ছাত্র হিসেবে ভর্তি করুন" onclick="toStudent('${x.id}')">🎓</button>`:`<button class="secondary" onclick="manager('${k}','${x.id}')">✎</button>`}<button class="secondary del" onclick="delItem('${k}','${x.id}')">🗑</button></div></div>`).join('')||none,s.t+' তালিকা ('+bn(a.length)+')')}
+ card((a.length>6?`<input class="search" placeholder="খুঁজুন…" oninput="const q=en(this.value.toLowerCase());document.querySelectorAll('#adm .row').forEach(r=>r.style.display=en(r.textContent.toLowerCase()).includes(q)?'':'none')">`:'')+a.map(x=>`<div class="row"><div style="display:flex;gap:10px;align-items:center">${x.data.photo?`<img src="${esc(x.data.photo)}" alt="">`:''}<div>${s.lbl(x.data)}${k==='class'?` <span class="tag">${bn(st.filter(z=>z.data.cls===x.data.name).length)} জন</span>`:''}</div></div><div class="acts">${s.view?`<button class="secondary" title="ছাত্র হিসেবে ভর্তি করুন" onclick="toStudent('${x.id}')">🎓</button>`:`<button class="secondary" onclick="manager('${k}','${x.id}')">✎</button>`}<button class="secondary del" onclick="delItem('${k}','${x.id}')">🗑</button></div></div>`).join('')||none,s.t+' তালিকা ('+bn(a.length)+')')}
 let RES=[],CLS=[],GE='',GM=new Date().toISOString().slice(0,7),PAY=[],RS=[],RN='',RY='',PX=[];
 async function grid(k){
  const y=scrollY,A=$('#adm');let cl,st,ex,pay,res=[];
@@ -308,10 +310,10 @@ async function grid(k){
   const ss=k==='result'?all.filter(s=>paid(s.id)):all,pc=all.filter(s=>paid(s.id)).length;tt+=all.length;tp+=pc;
   const rows=ss.map(s=>{const p=paid(s.id),h=`<div><b>${esc(s.data.name)}</b> <small style="color:var(--muted)">রোল ${esc(s.data.roll)}</small></div>`;
    if(k==='result'){const r=res.find(x=>x.data.examId===GE&&x.data.sid===s.id),bk=(cl.find(c=>c.data.name===n)?.data.books)||[];RS.push({s,r,bk});
-    if(!bk.length)return `<div class="row">${h}<input class="mini" id="m_${s.id}" value="${esc(r?r.data.marks:'')}" placeholder="নম্বর/গ্রেড">${r?`<button class="secondary" onclick="sheet('${r.id}')">📄</button>`:''}</div>`;
-    return `<div class="stu"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${h}${r?`<div style="font-size:12px;color:var(--muted)">মোট ${esc(nb(r.data.marks||''))} · গড় ${esc(nb(r.data.avg||''))} · ${esc(r.data.calc?.div||'—')} · স্থান ${r.data.calc?.pos?od(r.data.calc.pos):'—'} <button class="secondary" style="padding:5px 10px" onclick="sheet('${r.id}')">📄 সিট</button></div>`:''}</div><div class="bk">${bk.map((b,j)=>`<label>${esc(b)}<input class="mini" id="m_${s.id}_${j}" value="${esc(r&&r.data.subs&&r.data.subs[b]!=null?r.data.subs[b]:'')}"></label>`).join('')}</div></div>`}
+    if(!bk.length)return `<div class="row">${h}<input class="mini" id="m_${s.id}" data-bn value="${esc(bn(r&&r.data.marks!=null?r.data.marks:''))}" placeholder="নম্বর/গ্রেড">${r?`<button class="secondary" onclick="sheet('${r.id}')">📄</button>`:''}</div>`;
+    return `<div class="stu"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">${h}${r?`<div style="font-size:12px;color:var(--muted)">মোট ${esc(nb(r.data.marks||''))} · গড় ${esc(nb(r.data.avg||''))} · ${esc(r.data.calc?.div||'—')} · স্থান ${r.data.calc?.pos?od(r.data.calc.pos):'—'} <button class="secondary" style="padding:5px 10px" onclick="sheet('${r.id}')">📄 সিট</button></div>`:''}</div><div class="bk">${bk.map((b,j)=>`<label>${esc(b)}<input class="mini" id="m_${s.id}_${j}" data-bn value="${esc(bn(r&&r.data.subs&&r.data.subs[b]!=null?r.data.subs[b]:''))}"></label>`).join('')}</div></div>`}
    if(p)sum+=+p.data.amount||0;
-   return `<div class="row"><label style="display:flex;gap:10px;align-items:center;flex:1"><input type="checkbox" ${p?'checked':''} onchange="pay('${k}',this,'${s.id}')">${h}</label><input class="mini" type="number" id="a_${s.id}" value="${p?p.data.amount:dflt(n)}" style="width:92px"></div>`}).join('');
+   return `<div class="row"><label style="display:flex;gap:10px;align-items:center;flex:1"><input type="checkbox" ${p?'checked':''} onchange="pay('${k}',this,'${s.id}')">${h}</label><input class="mini" type="text" inputmode="numeric" data-bn id="a_${s.id}" value="${bn(p?p.data.amount:dflt(n))}" style="width:92px"></div>`}).join('');
   return card((k==='result'&&!(cl.find(c=>c.data.name===n)?.data.books||[]).length?'<div class="warn">এই জামাতে কিতাব যোগ করা হয়নি — 🏫 জামাত ট্যাবে কিতাব যোগ করলে প্রতিটি কিতাবের নম্বর দেওয়া যাবে।</div>':'')+(rows||'<div class="placeholder">এই জামাতে ফি পরিশোধকারী কেউ নেই</div>')+(k==='result'&&res.some(r=>r.data.examId===GE&&r.data.cls===n)?`<p style="margin:12px 0 0"><button class="primary" onclick="tabSheet(${esc(JSON.stringify(n))})">📄 এই জামাতের ফলাফল শিট (PDF)</button></p>`:''),'🎓 '+esc(n)+` <span class="tag">${bn(pc)}/${bn(all.length)}</span>`)}).join('');
  const sel=k==='salary'?`<input type="month" class="search" value="${GM}" onchange="GM=this.value||GM;grid('salary')">`:`<select class="search" onchange="GE=this.value;grid('${k}')">${ex.map(x=>`<option value="${x.id}" ${x.id===GE?'selected':''}>${esc(x.data.name)}${examYear(x.data)?' ('+esc(examYear(x.data))+')':''}</option>`).join('')}</select>`;
  const info=k==='result'?`ফি পরিশোধ করেছে ${bn(tp)} জন — শুধু তাদের নামই এখানে আসে। ফি বাকি ${bn(tt-tp)} জন।<br>অনুপস্থিত হলে ঘরে <b>অ</b>, স্থগিত হলে <b>স্থগিত</b> লিখুন। আগে সংরক্ষণ করুন, তারপর ফলাফল শিট ডাউনলোড করুন।`:`মোট ${bn(tt)} জন · পরিশোধ ${bn(tp)} · বকেয়া ${bn(tt-tp)} · আদায় ৳${bn(sum)}`;
@@ -319,14 +321,14 @@ async function grid(k){
  scrollTo(0,y)}
 async function pay(k,el,sid){
  const f=k==='salary'?'month':'exam';el.disabled=true;
- try{if(el.checked)await dbSave(k,{[f]:k==='salary'?GM:GE,sid,amount:+$('#a_'+sid).value||0,date:new Date().toISOString().slice(0,10)});else{const p=PAY.find(x=>x.data.sid===sid);if(p)await dbDel(p.id)}await grid(k)}catch(e){alert(e.message);el.checked=!el.checked;el.disabled=false}}
+ try{if(el.checked)await dbSave(k,{[f]:k==='salary'?GM:GE,sid,amount:+en($('#a_'+sid).value)||0,date:new Date().toISOString().slice(0,10)});else{const p=PAY.find(x=>x.data.sid===sid);if(p)await dbDel(p.id)}await grid(k)}catch(e){alert(e.message);el.checked=!el.checked;el.disabled=false}}
 async function saveRes(){
  const m=$('#gr_m');
- for(const{s,bk}of RS)for(let j=0;j<bk.length;j++){const el=$('#m_'+s.id+'_'+j),v=el.value.trim();if(v&&markOf(v)===null){m.textContent=`${s.data.name} — "${bk[j]}": ০ থেকে ১০০ এর মধ্যে নম্বর, অ অথবা স্থগিত লিখুন।`;el.focus();return}}
+ for(const{s,bk}of RS)for(let j=0;j<bk.length;j++){const el=$('#m_'+s.id+'_'+j),v=en(el.value.trim());if(v&&markOf(v)===null){m.textContent=`${s.data.name} — "${bk[j]}": ০ থেকে ১০০ এর মধ্যে নম্বর, অ অথবা স্থগিত লিখুন।`;el.focus();return}}
  m.textContent='সংরক্ষণ হচ্ছে…';
  try{const ops=[],dels=[];for(const{s,r,bk}of RS){const base={exam:RN,examId:GE,sid:s.id,cls:s.data.cls,roll:s.data.roll,name:s.data.name,father:s.data.father||'',year:RY},same=r&&['cls','roll','name','father'].every(f=>(r.data[f]||'')===(base[f]||''));let d=null;
-  if(bk.length){const subs={};bk.forEach((b,j)=>{const v=($('#m_'+s.id+'_'+j).value||'').trim();if(v)subs[b]=v});if(Object.keys(subs).length){if(same&&stable(r.data.subs)===stable(subs))continue;d={...base,subs,marks:tot(subs),avg:avg(subs)}}}
-  else{const v=($('#m_'+s.id).value||'').trim();if(v){if(same&&r.data.marks===v)continue;d={...base,marks:v}}}
+  if(bk.length){const subs={};bk.forEach((b,j)=>{const v=en(($('#m_'+s.id+'_'+j).value||'').trim());if(v)subs[b]=v});if(Object.keys(subs).length){if(same&&stable(r.data.subs)===stable(subs))continue;d={...base,subs,marks:tot(subs),avg:avg(subs)}}}
+  else{const v=en(($('#m_'+s.id).value||'').trim());if(v){if(same&&r.data.marks===v)continue;d={...base,marks:v}}}
   if(d)ops.push({type:'result',data:d,id:r?r.id:undefined});else if(r)dels.push(r.id)}
   await dbBatch(ops,dels);await syncExam(GE,true);await grid('result');$('#gr_m').textContent='সংরক্ষিত হয়েছে ✓'}catch(e){m.textContent=e.message}}
 function tagDraw(k){const b=$('#tg_'+k);if(b)b.innerHTML=(IM[k].map((v,i)=>`<span class="tag chip">${esc(v)} <b style="cursor:pointer;margin-left:4px" onclick="tagDel('${k}',${i})">×</b></span>`).join('')||'<small style="color:var(--muted)">এখনো কোনো কিতাব যোগ হয়নি</small>')+(IM[k].length?`<div style="width:100%;font-size:12px;color:var(--muted)">মোট ${bn(IM[k].length)}টি কিতাব যোগ হয়েছে</div>`:'')}
@@ -344,7 +346,7 @@ function sheet(id){const x=RES.find(r=>r.id===id);if(x)showSh([x])}
 function sheetAll(){const o=CLS.map(c=>c.data.name),a=RES.filter(r=>r.data.examId===GE).sort((p,q)=>o.indexOf(p.data.cls)-o.indexOf(q.data.cls)||(+p.data.roll||0)-(+q.data.roll||0));a.length?showSh(a):alert('এই পরীক্ষার কোনো ফলাফল এখনো সংরক্ষণ করা হয়নি')}
 function toStudent(id){const d=LAST.find(x=>x.id===id).data;AT='student';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.id==='tb_student'));manager('student',null,{cls:d.cls,name:d.name,father:d.father,photo:d.photo});scrollTo({top:0,behavior:'smooth'})}
 function fc(i){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.id==='fc_'+(i<0?'all':i)));document.querySelectorAll('.cs').forEach(e=>e.style.display=(i<0||+e.dataset.i===i)?'':'none')}
-function sq(v){v=v.toLowerCase();document.querySelectorAll('.st').forEach(e=>e.style.display=e.dataset.q.includes(v)?'':'none')}
+function sq(v){v=en(v.toLowerCase());document.querySelectorAll('.st').forEach(e=>e.style.display=en(e.dataset.q).includes(v)?'':'none')}
 async function saveItem(k,id){const d=collect(T[k].f),m=$('#ad_m');if(k==='class')d.name=d.name.replace(/,/g,' ');if(!d[T[k].req||T[k].f[0][0]])return m.textContent='প্রথম ঘরটি পূরণ করুন।';
  await once(async()=>{m.textContent='সংরক্ষণ হচ্ছে…';try{await dbSave(k,d,id||undefined);await manager(k)}catch(e){m.textContent=e.message}})}
 async function delItem(k,id){
@@ -387,8 +389,8 @@ async function rman(id,copy){
  const x=id&&RA.find(z=>z.id===id&&z.data.slots);
  RE=x?{...JSON.parse(JSON.stringify(x.data)),id:copy?'':x.id}:{id:'',cls:RCL[0].data.name,days:DAYS.slice(0,6),start:'08:00',slots:[]};rdraw()
 }
-function rsync(){if(!RE||!$('#r_c'))return;RE.cls=$('#r_c').value;RE.start=$('#r_s').value||'08:00';RE.days=DAYS.filter((d,i)=>$('#r_d'+i).checked);RE.slots.forEach((s,i)=>{s.t=$('#s_t'+i).value.trim();s.d=Math.max(1,+$('#s_d'+i).value||1);if(s.k==='c')s.u=$('#s_u'+i).value.trim()})}
-const rrowE=(s,i)=>`<div class="tr k${s.k}" style="flex-wrap:wrap"><div class="tm">${s.tm}</div><div class="tb" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:150px"><span>${KD[s.k][0]}</span><input class="mini" id="s_t${i}" ${s.k==='c'?'list="bl"':''} value="${esc(s.t||'')}" placeholder="${s.k==='c'?'বিষয়/কিতাব':'যেমন: '+KD[s.k][1]}">${s.k==='c'?`<input class="mini" id="s_u${i}" list="tl" value="${esc(s.u||'')}" placeholder="👳 উস্তাদ">`:''}</div><div style="display:flex;gap:4px;align-items:center"><input class="mini" type="number" min="1" id="s_d${i}" value="${s.d}" style="width:64px" onchange="rsync();rdraw()"><small>মি.</small><button class="secondary" onclick="rmv(${i},-1)">↑</button><button class="secondary" onclick="rmv(${i},1)">↓</button><button class="secondary del" onclick="rmv(${i},0)">✕</button></div></div>`;
+function rsync(){if(!RE||!$('#r_c'))return;RE.cls=$('#r_c').value;RE.start=$('#r_s').value||'08:00';RE.days=DAYS.filter((d,i)=>$('#r_d'+i).checked);RE.slots.forEach((s,i)=>{s.t=$('#s_t'+i).value.trim();s.d=Math.max(1,+en($('#s_d'+i).value)||1);if(s.k==='c')s.u=$('#s_u'+i).value.trim()})}
+const rrowE=(s,i)=>`<div class="tr k${s.k}" style="flex-wrap:wrap"><div class="tm">${s.tm}</div><div class="tb" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:150px"><span>${KD[s.k][0]}</span><input class="mini" id="s_t${i}" ${s.k==='c'?'list="bl"':''} value="${esc(s.t||'')}" placeholder="${s.k==='c'?'বিষয়/কিতাব':'যেমন: '+KD[s.k][1]}">${s.k==='c'?`<input class="mini" id="s_u${i}" list="tl" value="${esc(s.u||'')}" placeholder="👳 উস্তাদ">`:''}</div><div style="display:flex;gap:4px;align-items:center"><input class="mini" type="text" inputmode="numeric" data-bn id="s_d${i}" value="${bn(s.d)}" style="width:64px" onchange="rsync();rdraw()"><small>মি.</small><button class="secondary" onclick="rmv(${i},-1)">↑</button><button class="secondary" onclick="rmv(${i},1)">↓</button><button class="secondary del" onclick="rmv(${i},0)">✕</button></div></div>`;
 function rdraw(){
  const bk=RCL.find(c=>c.data.name===RE.cls)?.data.books||[],t=rtl(RE);
  $('#adm').innerHTML=card(`<datalist id="tl">${RTE.map(x=>`<option value="${esc(x.data.name)}">`).join('')}</datalist><datalist id="bl">${bk.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
@@ -564,7 +566,7 @@ async function findResult(){
 /* ===== জামাতভিত্তিক ফলাফল শিট (শুধু অ্যাডমিন) ===== */
 let PAGES=[],PFILE='';
 const bn2=v=>{const m=markOf(v);return m==='A'?'অনু.':m==='W'?'স্থগিত':typeof m==='number'?bn(String(m).padStart(2,'0')):'—'};
-const FONT="'Hind Siliguri','Noto Sans Bengali',sans-serif";
+const FONT="'Tiro Bangla','Noto Serif Bengali','Noto Sans Bengali',serif";
 function drawPages(g,E){
  const W=1754,H=1240,K=1.6,X=60,TW=W-120,{books,pass}=g.rule,n=books.length;
  const rows=[...g.rows].sort((a,b)=>(a.data.calc.pos||1e6)-(b.data.calc.pos||1e6)||(+en(a.data.roll)||0)-(+en(b.data.roll)||0));
@@ -618,7 +620,7 @@ async function tabSheet(cls){
   const bad=ok.filter(g=>g.rows.some(r=>r.data.calc.div==='অসম্পূর্ণ'));
   if(bad.length&&!confirm('কিছু ছাত্রের সব কিতাবের নম্বর দেওয়া হয়নি ('+bad.map(g=>g.cls).join(', ')+')। তারপরও শিট তৈরি করবেন?'))return;
   /* বাংলা ফন্ট লোড হওয়া পর্যন্ত অপেক্ষা (সর্বোচ্চ ৪ সেকেন্ড) */
-  await Promise.race([Promise.all([400,500,600,700].map(w=>document.fonts.load(`${w} 24px 'Hind Siliguri'`,'বাংলা'))).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
+  await Promise.race([Promise.all([400,700].map(w=>document.fonts.load(`${w} 24px 'Tiro Bangla'`,'বাংলা'))).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
   const pages=ok.flatMap(g=>drawPages(g,E));
   showSh([]);PAGES=pages;PFILE=`ফলাফল-${cls||'সব জামাত'}-${E.name}`.replace(/[\\/:*?"<>|]+/g,'-')+'.pdf';
   document.head.insertAdjacentHTML('beforeend','<style id="pgcss">@media print{@page{size:A4 landscape;margin:0}}</style>');
@@ -666,6 +668,21 @@ function theme(n){const d=document.documentElement;n=typeof n==='string'?n:(d.da
 theme(localStorage.bs_th||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 $('#bnav').innerHTML=['home','student','teacher','result','apply'].map(k=>{const p=P.find(x=>x[0]===k);return `<div class="bi" data-p="${k}" onclick="location.hash='${k}'"><span>${p[2]}</span>${{home:'হোম',apply:'ভর্তি',result:'ফলাফল',student:'ছাত্র',teacher:'শিক্ষক'}[k]}</div>`}).join('');
 (()=>{let k;try{k=JSON.parse(localStorage.bs_known||'null')}catch(e){}(k||PUBT).forEach(t=>t!=='settings'&&cloudList(t).catch(()=>{}))})();
+/* ===== সব সংখ্যা বাংলায়: পর্দার লেখা, ইনপুট ও তারিখ ===== */
+const D10='০১২৩৪৫৬৭৮৯',toBn=t=>t.replace(/\d/g,d=>D10[d]),SKIPN=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','NOSCRIPT']);
+function bnText(n){const p=n.parentNode;if(!p||SKIPN.has(p.nodeName)||!/\d/.test(n.nodeValue))return;
+ if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',n.nodeValue);n.nodeValue=toBn(n.nodeValue)}
+function bdShow(el,s){const v=el.value;s.textContent=v?'📅 '+toBn(v.split('-').reverse().join('-')):''}
+function bdate(el){let s=el.nextElementSibling;if(!s||!s.classList.contains('bd')){s=document.createElement('small');s.className='bd';s.style.cssText='display:block;margin-top:4px;font-size:12px;color:var(--muted)';el.after(s)}bdShow(el,s)}
+function bnTree(r){
+ if(!r)return;if(r.nodeType===3){bnText(r);return}if(r.nodeType!==1)return;
+ const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),a=[];let n;while(n=w.nextNode())a.push(n);a.forEach(bnText);
+ r.querySelectorAll('input[type=date],input[type=month]').forEach(bdate)
+}
+document.addEventListener('input',e=>{const t=e.target;if(t.hasAttribute&&t.hasAttribute('data-bn')){const v=toBn(t.value);if(v!==t.value){const p=t.selectionStart;t.value=v;try{t.setSelectionRange(p,p)}catch(_){}}}});
+document.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('input[type=date],input[type=month]')){const s=t.nextElementSibling;if(s&&s.classList.contains('bd'))bdShow(t,s)}});
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')bnTree(m.target);else m.addedNodes.forEach(bnTree)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+bnTree(document.body);
 loadST().then(()=>go());
 if(live())admPre();
 addEventListener('online',()=>{PUBT.forEach(t=>bgFetch(t))});
