@@ -77,6 +77,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .tr{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:7px 0;border-radius:14px;background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--g3)}.tr.kb{border-left-color:var(--gold);background:rgba(227,185,91,.13)}.tr.kn{border-left-color:#2a9d8f;background:rgba(42,157,143,.13)}.tr.km{border-left-color:#e07a3f;background:rgba(224,122,63,.13)}.tr.ko{border-left-color:#8a8fb0}
 .tm{min-width:106px;font-size:12.5px;font-weight:600;color:var(--acc)}.tb{flex:1;min-width:0}.tb b{display:block;font-size:14px}.tb small{color:var(--muted);font-size:12px}.du{font-size:11px;background:var(--soft);color:var(--acc);padding:3px 9px;border-radius:20px;white-space:nowrap}
 @media(max-width:640px){.tm{min-width:92px;font-size:12px}}
+.at-p.on{background:var(--g3);color:#fff;border-color:transparent}.at-a.on{background:#e5483d;color:#fff;border-color:transparent}.at-l.on{background:#d98a1c;color:#fff;border-color:transparent}
 .bnav{display:none}
 @media(max-width:800px){.layout{padding-bottom:96px}.bnav{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:40;background:linear-gradient(120deg,#04261f,#0b5a45);border-radius:22px;padding:7px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
 .bi{flex:1;text-align:center;color:#a6d0be;font-size:10.5px;padding:7px 2px;border-radius:16px;cursor:pointer}.bi span{display:block;font-size:19px;line-height:1.2}.bi.active{background:rgba(227,185,91,.18);color:var(--gold);font-weight:700}}
@@ -120,8 +121,9 @@ const PUBT=['settings','class','student','exam','notice','teacher','routine'],FR
 let MC={},Q=null,CHG=new Set(),BGS=new Set(),RT;
 const IDBP=new Promise(r=>{try{const q=indexedDB.open('bs_cache',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 const idb=(m,v)=>IDBP.then(d=>d?new Promise(r=>{try{const s=d.transaction('k',m==='get'?'readonly':'readwrite').objectStore('k'),q=m==='get'?s.get('all'):m==='set'?s.put(v,'all'):s.clear();q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}}):undefined);
-const READY=idb('get').then(v=>{if(v&&typeof v==='object')MC={...v,...MC}}).catch(()=>{});
-const saveC=()=>{const o={};PUBT.forEach(t=>{if(MC[t])o[t]=MC[t]});idb('set',o)};
+const READY=idb('get').then(v=>{if(v&&typeof v==='object'){if(!live())ADMT.forEach(t=>delete v[t]);MC={...v,...MC}}}).catch(()=>{});
+/* লগইন থাকলে অ্যাডমিনের তথ্যও ডিভাইসে জমা থাকে (লগআউটে মুছে যায়) — তাই প্যানেল সাথে সাথে খোলে */
+const saveC=()=>{const o={};PUBT.forEach(t=>{if(MC[t])o[t]=MC[t]});if(live())ADMT.forEach(t=>{if(MC[t])o[t]=MC[t]});idb('set',o)};
 const inval=r=>{MC={};idb('clear');return r};
 function afterWrite(saves=[],dels=[]){
  const ds=new Set(dels);
@@ -138,9 +140,9 @@ function refresh(){clearTimeout(RT);RT=setTimeout(()=>{const h=location.hash.sli
 function fetchType(type){
  if(!Q){const q=Q={types:new Set()};q.p=new Promise(r=>setTimeout(r,15)).then(()=>{Q=null;return api('list',{types:[...q.types]})}).then(d=>{
   const n=Date.now();for(const t of q.types){if(!d[t])continue;const o=MC[t];if(o&&JSON.stringify(o.d)!==JSON.stringify(d[t]))CHG.add(t);MC[t]={t:n,d:d[t]}}
-  if(!ADM){saveC();try{localStorage.bs_known=JSON.stringify([...new Set([...JSON.parse(localStorage.bs_known||'[]'),...[...q.types].filter(t=>d[t]&&PUBT.includes(t))])])}catch(e){}}
+  saveC();if(!ADM){try{localStorage.bs_known=JSON.stringify([...new Set([...JSON.parse(localStorage.bs_known||'[]'),...[...q.types].filter(t=>d[t]&&PUBT.includes(t))])])}catch(e){}}
   return d})}
- Q.types.add(type);return Q.p.then(d=>d[type].slice())
+ Q.types.add(type);return Q.p.then(d=>{if(!d[type])throw new Error('ডাটাবেজ এখনো "'+type+'" ধরনের তথ্য সমর্থন করে না — Apps Script হালনাগাদ করতে হবে।');return d[type].slice()})
 }
 function bgFetch(type){
  if(BGS.has(type))return;BGS.add(type);
@@ -187,14 +189,14 @@ const INFO=[['name','মাদরাসার পূর্ণ নাম'],['shor
 const T={
  class:{t:'🏫 জামাত',f:[['name','জামাতের নাম (যেমন: নূরানী ১ম বর্ষ)'],['teacher','শ্রেণি শিক্ষক (ঐচ্ছিক)'],['fee','মাসিক বেতন (টাকা)','number'],['books','কিতাবসমূহ (যত খুশি যোগ করা যায়)','tags'],['pass','বিশেষ পাস নম্বর (ঐচ্ছিক, সাধারণ পাস ৩৫) — যেমন: গণিত-৪র্থ=৩৩']],lbl:d=>`<b>${esc(d.name)}</b> <small>${esc(d.teacher)}${d.fee?' · বেতন ৳'+bn(d.fee):''}</small><br>${(d.books||[]).map(b=>`<span class="tag chip">${esc(b)}</span>`).join('')||'<small style="color:var(--muted)">কোনো কিতাব যোগ হয়নি</small>'}`},
  student:{t:'🎓 ছাত্র',req:'name',f:[['cls','জামাত','sel:'],['roll','রোল নম্বর'],['name','নাম'],['father','পিতার নাম'],['photo','ছবি','img']],lbl:d=>`${esc(d.cls)} · রোল ${esc(d.roll)} · <b>${esc(d.name)}</b>`},
- exam:{t:'📆 পরীক্ষা',f:[['name','পরীক্ষার নাম (যেমন: বার্ষিক পরীক্ষা ২০২৬)'],['fee','পরীক্ষার ফি (টাকা)','number'],['date','তারিখ','date'],['session','শিক্ষাবর্ষ (ফলাফল শিটে ছাপা হবে) — যেমন: ১৪৪৭-৪৮ হিজরী, ২০২৬-২৭ঈ. শিক্ষাবর্ষের'],['resultDate','ফলাফল প্রকাশের তারিখ','date']],lbl:d=>`<b>${esc(d.name)}</b> · ফি ৳${bn(d.fee||0)}`},
+ exam:{t:'📆 পরীক্ষা',f:[['name','পরীক্ষার নাম (যেমন: বার্ষিক পরীক্ষা ২০২৬)'],['year','সন / শিক্ষাবর্ষ (ফলাফল দেখার সময় এই সন দিয়ে বাছাই হবে)'],['fee','পরীক্ষার ফি (টাকা)','number'],['date','তারিখ','date'],['session','শিক্ষাবর্ষ (ফলাফল শিটে ছাপা হবে) — যেমন: ১৪৪৭-৪৮ হিজরী, ২০২৬-২৭ঈ. শিক্ষাবর্ষের'],['resultDate','ফলাফল প্রকাশের তারিখ','date']],lbl:d=>`<b>${esc(d.name)}</b> · ${examYear(d)?'সন '+esc(examYear(d))+' · ':''}ফি ৳${bn(d.fee||0)}`},
  notice:{t:'📌 নোটিশ',f:[['title','শিরোনাম'],['date','তারিখ','date'],['body','বিস্তারিত','area']],lbl:d=>`<b>${esc(d.title)}</b><br><small>${esc(d.date)}</small>`},
  teacher:{t:'👳 শিক্ষক',f:[['name','নাম'],['post','পদবি'],['subject','বিষয়/বিভাগ'],['phone','মোবাইল (ঐচ্ছিক)'],['photo','ছবি','img']],lbl:d=>`<b>${esc(d.name)}</b> — ${esc(d.post)}`},
  routine:{t:'▦ রুটিন',f:[['cls','']],lbl:()=>''},
  admission:{t:'📝 ভর্তি আবেদন',view:1,f:[['name','শিক্ষার্থীর নাম'],['father','পিতার নাম'],['mother','মাতার নাম'],['dob','জন্ম তারিখ','date'],['cls','আবেদনকৃত জামাত'],['phone','মোবাইল নম্বর'],['address','ঠিকানা','area'],['photo','ছবি','img']],lbl:d=>`<b>${esc(d.name)}</b> · ${esc(d.cls)} · ${esc(d.phone)}<br><small>পিতা: ${esc(d.father)} · মাতা: ${esc(d.mother)} · জন্ম: ${esc(d.dob)}<br>${esc(d.address)}</small>`}
 };
-const TAB=['info','class','student','exam','examfee','result','salary','notice','teacher','routine','admission'],G={examfee:'💰 পরীক্ষার ফি',result:'📊 ফলাফল',salary:'💳 বেতন'};
-const P=[['home','হোম','⌂'],['about','মাদরাসা পরিচিতি','🏫'],['notice','নোটিশ ও ঘোষণা','📢'],['student','ছাত্র-ছাত্রী','🎓'],['teacher','শিক্ষকবৃন্দ','👳'],['routine','ক্লাস রুটিন','📅'],['result','পরীক্ষার ফলাফল','📊'],['apply','অনলাইন ভর্তি আবেদন','📝'],['admin','অ্যাডমিন প্যানেল','🛡️']];
+const TAB=['info','year','class','student','attendance','exam','examfee','result','salary','notice','teacher','routine','admission'],G={year:'📅 শিক্ষাবর্ষ',attendance:'✅ হাজিরা',examfee:'💰 পরীক্ষার ফি',result:'📊 ফলাফল',salary:'💳 বেতন'};
+const P=[['home','হোম','⌂'],['about','মাদরাসা পরিচিতি','🏫'],['notice','নোটিশ ও ঘোষণা','📢'],['student','ছাত্র-ছাত্রী','🎓'],['attendance','ছাত্র হাজিরা','✅'],['teacher','শিক্ষকবৃন্দ','👳'],['routine','ক্লাস রুটিন','📅'],['result','পরীক্ষার ফলাফল','📊'],['apply','অনলাইন ভর্তি আবেদন','📝'],['admin','অ্যাডমিন প্যানেল','🛡️']];
 const hd=(t,s='')=>`<h1 class="page-title">${t}</h1><p class="page-sub">${s}</p>`,card=(h,t)=>`<div class="content-card">${t?`<h3>${t}</h3>`:''}${h}</div>`,none='<div class="placeholder">এখনো কোনো তথ্য যোগ করা হয়নি।</div>';
 const logo=()=>esc(ST.logo||'logo.jpg');
 const nrow=x=>`<div class="notice"><div class="ni">📌</div><div><strong>${esc(x.data.title)}</strong><small>${esc(x.data.date)}</small><p style="font-size:13px;margin:4px 0 0;white-space:pre-line">${esc(x.data.body)}</p></div></div>`;
@@ -208,7 +210,7 @@ async function loadST(){
 const R={
  async home(){
   const[n,t,c,s]=await Promise.all([dbList('notice'),dbList('teacher',1),dbList('class',1),dbList('student')]),dp=ST.departments.split(',').filter(x=>x.trim()).length;
-  return `<div class="welcome"><div class="eyebrow">আসসালামু আলাইকুম ওয়া রাহমাতুল্লাহ</div><h1>${esc(ST.name)}</h1><p>${esc(ST.mission)}</p><div class="date">${new Intl.DateTimeFormat('bn-BD',{dateStyle:'full'}).format(new Date())}</div></div>
+  return `<div class="welcome"><div class="eyebrow">আসসালামু আলাইকুম ওয়া রাহমাতুল্লাহ</div><h1>${esc(ST.name)}</h1><p>${esc(ST.mission)}</p><div class="date">${new Intl.DateTimeFormat('bn-BD',{dateStyle:'full'}).format(new Date())}</div>${activeYear()?`<div class="date" style="margin-left:8px">📅 শিক্ষাবর্ষ ${esc(activeYear().name)}</div>`:''}</div>
   <div class="content-card about-card" style="margin-top:15px"><img class="about-logo" src="${logo()}" alt=""><div><h3 style="margin:0 0 5px">${esc(ST.name)}</h3><p style="font-size:12px;color:#718078;margin:0">প্রতিষ্ঠিত: ${esc(ST.established)}</p><p style="font-size:12px;color:#718078;margin:4px 0 0">${esc(ST.address)}</p><a href="#about" style="font-size:12px;color:var(--green);font-weight:600;text-decoration:none">বিস্তারিত পরিচিতি →</a></div></div>
   <div class="stats">${[['🎓',s.length?bn(s.length):(ST.students?bn(ST.students):'—'),'শিক্ষার্থী'],['👳',bn(t.length),'শিক্ষক'],['🏫',bn(c.length||dp),'জামাত'],['📢',bn(n.length),'নোটিশ']].map(s=>`<div class="stat"><div class="sicon">${s[0]}</div><strong>${esc(s[1])}</strong><small>${s[2]}</small></div>`).join('')}</div>
   <div class="section-head"><h2>এক নজরে সেবাসমূহ</h2></div><div class="services">${P.slice(1,-1).map(p=>`<div class="service" onclick="location.hash='${p[0]}'"><div class="big">${p[2]}</div><strong>${p[1]}</strong></div>`).join('')}</div>
@@ -230,10 +232,24 @@ const R={
  async teacher(){const a=await dbList('teacher',1);return hd('শিক্ষকবৃন্দ','সম্মানিত শিক্ষক ও কর্মকর্তাদের পরিচিতি।')+card(a.length?`<div class="tgrid">${a.map(x=>`<div class="tc">${x.data.photo?`<img src="${esc(x.data.photo)}" alt="">`:'<div class="ph"></div>'}<strong>${esc(x.data.name)}</strong><small>${esc(x.data.post)}</small><small>${esc(x.data.subject)}</small></div>`).join('')}</div>`:none)},
  async routine(){return pubRoutine()},
  async result(){
-  const[c,ex]=await Promise.all([dbList('class',1),pubExams()]);CLS=c;PR=null;
+  const[c,ex,el]=await Promise.all([dbList('class',1),pubExams(),dbList('exam',1).catch(()=>[])]);CLS=c;PR=null;
   if(!ex.length||!c.length)return hd('পরীক্ষার ফলাফল','ব্যক্তিগত ফলাফল দেখুন।')+card(none);
-  const opt=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;
-  return hd('পরীক্ষার ফলাফল','পরীক্ষা, জামাত ও রোল নম্বর দিয়ে নিজের ফলাফল দেখুন।')+card(`<div class="formgrid"><div class="field"><label>পরীক্ষা</label><select id="pr_e">${ex.map(x=>opt(x.exam_id,x.exam)).join('')}</select></div><div class="field"><label>জামাত</label><select id="pr_c">${c.map(x=>opt(x.data.name,x.data.name)).join('')}</select></div><div class="field"><label>রোল নম্বর</label><input id="pr_r" inputmode="numeric" onkeydown="if(event.key==='Enter')findResult()"></div></div><p style="margin-bottom:0"><button class="primary" onclick="findResult()">ফলাফল দেখুন</button> <span class="msg" id="pr_m"></span></p>`)+'<div id="pr_out"></div>'},
+  PX=ex.map(x=>{const e=el.find(z=>z.id===x.exam_id)||el.find(z=>z.data.name===x.exam);return{...x,y:(e?examYear(e.data):examYear({name:x.exam}))||'অন্যান্য'}});
+  const ys=[...new Set(PX.map(x=>x.y))].sort(yCmp),ay=activeYear()?.name,dy=ys.includes(ay)?ay:ys[0];
+  const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
+  return hd('পরীক্ষার ফলাফল','সন, পরীক্ষা, জামাত ও রোল নম্বর দিয়ে নিজের ফলাফল দেখুন।')+card(`<div class="formgrid"><div class="field"><label>সন (শিক্ষাবর্ষ)</label><select id="pr_y" onchange="prYear()">${ys.map(y=>opt(y,y,y===dy)).join('')}</select></div><div class="field"><label>পরীক্ষা</label><select id="pr_e">${prOpts(dy)}</select></div><div class="field"><label>জামাত</label><select id="pr_c">${c.map(x=>opt(x.data.name,x.data.name)).join('')}</select></div><div class="field"><label>রোল নম্বর</label><input id="pr_r" inputmode="numeric" onkeydown="if(event.key==='Enter')findResult()"></div></div><p style="margin-bottom:0"><button class="primary" onclick="findResult()">ফলাফল দেখুন</button> <span class="msg" id="pr_m"></span></p>`)+'<div id="pr_out"></div>'},
+ async attendance(){
+  const d=await loadAtt();AD=d;const{cl,st,at,err}=d,nm=cl.map(x=>x.data.name);
+  st.forEach(x=>{const n=x.data.cls||'অন্যান্য';nm.includes(n)||nm.push(n)});
+  if(!nm.length)return hd('ছাত্র হাজিরা','জামাত অনুযায়ী দৈনিক ও মাসিক হাজিরা।')+card(none);
+  const nmap=Object.fromEntries(st.map(s=>[s.id,s.data.name])),mo=todayS().slice(0,7);
+  const last=n=>{for(const r of at.filter(x=>x.data.cls===n).sort((p,q)=>p.data.month<q.data.month?1:-1)){const ks=Object.keys(r.data.days||{}).sort().reverse();if(ks.length)return{d:r.data.month+'-'+ks[0],x:r.data.days[ks[0]]}}return null};
+  const cards=nm.map(n=>{const l=last(n),tot=st.filter(s=>(s.data.cls||'অন্যান্য')===n).length;
+   if(!l)return `<div class="row"><div><b>${esc(n)}</b></div><small style="color:var(--muted)">এখনো হাজিরা নেওয়া হয়নি</small></div>`;
+   const a=(l.x.a||[]).filter(i=>nmap[i]),lv=(l.x.l||[]).filter(i=>nmap[i]),all=l.x.n||tot,p=Math.max(0,all-(l.x.a||[]).length-(l.x.l||[]).length);
+   return `<div class="row" style="align-items:flex-start"><div><b>${esc(n)}</b> <small style="color:var(--muted)">${l.d===todayS()?'আজ':fmtD(l.d)}</small>${a.length?`<br><small style="color:#e5483d">অনুপস্থিত: ${a.map(i=>esc(nmap[i])).join('، ')}</small>`:''}${lv.length?`<br><small style="color:#d98a1c">ছুটি: ${lv.map(i=>esc(nmap[i])).join('، ')}</small>`:''}</div><span class="tag">${bn(p)}/${bn(all)} উপস্থিত</span></div>`}).join('');
+  return hd('ছাত্র হাজিরা','জামাত অনুযায়ী ছাত্রীদের দৈনিক ও মাসিক হাজিরা।')+(err?`<div class="warn">${esc(err)}</div>`:'')+card(cards,'📋 সর্বশেষ হাজিরা (জামাত অনুযায়ী)')+card(`<div class="formgrid"><div class="field"><label>জামাত</label><select id="at_c" onchange="attView()">${nm.map(n=>`<option>${esc(n)}</option>`).join('')}</select></div><div class="field"><label>মাস</label><input type="month" id="at_m" value="${mo}" onchange="attView()"></div></div><div id="at_o" style="margin-top:14px">${attTable(nm[0],mo)}</div>`,'🗓 মাসিক হাজিরা')
+ },
  async apply(){const cl=await dbList('class',1),f=T.admission.f.map(x=>x[0]==='cls'&&cl.length?['cls',x[1],'sel:'+cl.map(c=>c.data.name).join(',')]:x);return hd('অনলাইন ভর্তি আবেদন','ফরম পূরণ করে আবেদন জমা দিন।')+card(`<p style="font-size:13px;white-space:pre-line;margin:0">${esc(ST.admissionInfo)}</p>`,'ভর্তি তথ্য')+card(form(f,{})+`<p><button class="primary" onclick="sendApply()">আবেদন জমা দিন</button> <span class="msg" id="ap_m"></span></p>`,'আবেদন ফরম')},
  async admin(){
   if(CLOUD&&!live())return hd('অ্যাডমিন লগইন','শুধু অনুমোদিত প্রশাসকের জন্য।')+card(`<div class="formgrid"><div class="field"><label>পাসওয়ার্ড</label><input id="lg_p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></div></div><p><button class="primary" onclick="login()">লগইন</button> <span class="msg" id="lg_m"></span></p>`);
@@ -249,7 +265,7 @@ function form(f,d){IM={};return `<div class="formgrid">`+f.map(([k,l,t])=>{let v
  return `<div class="field ${t==='area'||t==='img'||t==='tags'?'photo-field':''}"><label>${l}</label>${i}</div>`}).join('')+`</div>`}
 function collect(f){const o={};f.forEach(([k,,t])=>{o[k]=t==='tags'?(tagAdd(k),IM[k]):t==='img'?IM[k]||'':($('#f_'+k).value||'').trim()});return o}
 function pick(el,k){const f=el.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('ছবি নির্বাচন করুন');el.value='';return}
- const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=k==='logo'?320:480,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);IM[k]=k==='logo'?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.8);const p=$('#pv_'+k);p.src=IM[k];p.style.display='block'};im.src=r.result};r.readAsDataURL(f)}
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=k==='logo'?320:360,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);IM[k]=k==='logo'?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.72);const p=$('#pv_'+k);p.src=IM[k];p.style.display='block'};im.src=r.result};r.readAsDataURL(f)}
 let BUSY=false;
 async function once(fn){if(BUSY)return;BUSY=true;try{await fn()}finally{BUSY=false}}
 const sendApply=()=>once(async()=>{
@@ -258,8 +274,8 @@ const sendApply=()=>once(async()=>{
 });
 async function admTab(k){AT=k;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.id==='tb_'+k));
  if(k==='info'){$('#adm').innerHTML=card(form(INFO,ST)+`<p><button class="primary" onclick="saveInfo()">সংরক্ষণ করুন</button> <span class="msg" id="ad_m"></span></p>`,'মাদরাসার পরিচিতি');return}
- $('#adm').innerHTML='<div class="placeholder">লোড হচ্ছে…</div>';if(G[k])grid(k);else if(k==='routine')rman();else manager(k)}
-const saveInfo=()=>once(async()=>{const m=$('#ad_m');try{const d=collect(INFO);m.textContent='সংরক্ষণ হচ্ছে…';await dbSave('settings',d,ST._id);await loadST();m.style.color='#08704f';m.textContent='সংরক্ষিত হয়েছে ✓'}catch(e){m.textContent=e.message}});
+ $('#adm').innerHTML='<div class="placeholder">লোড হচ্ছে…</div>';if(k==='year')yman();else if(k==='attendance')aman();else if(G[k])grid(k);else if(k==='routine')rman();else manager(k)}
+const saveInfo=()=>once(async()=>{const m=$('#ad_m');try{const d={...collect(INFO),years:YRS()};m.textContent='সংরক্ষণ হচ্ছে…';await dbSave('settings',d,ST._id);await loadST();m.style.color='#08704f';m.textContent='সংরক্ষিত হয়েছে ✓'}catch(e){m.textContent=e.message}});
 let LAST=[],SC=-1,CL=[];
 async function manager(k,id,pre){
  const s=T[k];let a=[],cl=[],st=[],f=s.f;
@@ -268,10 +284,11 @@ async function manager(k,id,pre){
  if(k==='student'){if(!cl.length){$('#adm').innerHTML=card('ছাত্র যোগ করার আগে "🏫 জামাত" ট্যাব থেকে অন্তত একটি জামাত যোগ করুন।');return}
   f=f.map(x=>x[0]==='cls'?['cls','জামাত','sel:'+cl.map(c=>c.data.name).join(',')]:x);
   const ix=n=>cl.findIndex(c=>c.data.name===n);a.sort((x,y)=>ix(x.data.cls)-ix(y.data.cls)||(+x.data.roll||0)-(+y.data.roll||0))}
+ if(k==='exam'&&YRS().length)f=f.map(x=>x[0]==='year'?['year',x[1],'sel:,'+YRS().map(y=>y.name.replace(/,/g,' ')).join(',')]:x);
  LAST=a;const e=id&&a.find(x=>x.id===id);
- $('#adm').innerHTML=(s.view?'':card(form(f,e?e.data:(pre||(k==='notice'?{date:new Date().toISOString().slice(0,10)}:{})))+`<p><button class="primary" onclick="saveItem('${k}','${e?e.id:''}')">${e?'হালনাগাদ করুন':'যোগ করুন'}</button> ${e||pre?`<button class="secondary" onclick="manager('${k}')">বাতিল</button>`:''} <span class="msg" id="ad_m"></span></p>`,(e?'সম্পাদনা: ':'নতুন যোগ: ')+s.t))+
+ $('#adm').innerHTML=(s.view?'':card(form(f,e?e.data:(pre||(k==='notice'?{date:new Date().toISOString().slice(0,10)}:k==='exam'?{year:activeYear()?.name||''}:{})))+`<p><button class="primary" onclick="saveItem('${k}','${e?e.id:''}')">${e?'হালনাগাদ করুন':'যোগ করুন'}</button> ${e||pre?`<button class="secondary" onclick="manager('${k}')">বাতিল</button>`:''} <span class="msg" id="ad_m"></span></p>`,(e?'সম্পাদনা: ':'নতুন যোগ: ')+s.t))+
  card((a.length>6?`<input class="search" placeholder="খুঁজুন…" oninput="const q=this.value.toLowerCase();document.querySelectorAll('#adm .row').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')">`:'')+a.map(x=>`<div class="row"><div style="display:flex;gap:10px;align-items:center">${x.data.photo?`<img src="${esc(x.data.photo)}" alt="">`:''}<div>${s.lbl(x.data)}${k==='class'?` <span class="tag">${bn(st.filter(z=>z.data.cls===x.data.name).length)} জন</span>`:''}</div></div><div class="acts">${s.view?`<button class="secondary" title="ছাত্র হিসেবে ভর্তি করুন" onclick="toStudent('${x.id}')">🎓</button>`:`<button class="secondary" onclick="manager('${k}','${x.id}')">✎</button>`}<button class="secondary del" onclick="delItem('${k}','${x.id}')">🗑</button></div></div>`).join('')||none,s.t+' তালিকা ('+bn(a.length)+')')}
-let RES=[],CLS=[],GE='',GM=new Date().toISOString().slice(0,7),PAY=[],RS=[],RN='';
+let RES=[],CLS=[],GE='',GM=new Date().toISOString().slice(0,7),PAY=[],RS=[],RN='',RY='',PX=[];
 async function grid(k){
  const y=scrollY,A=$('#adm');let cl,st,ex,pay,res=[];
  try{[cl,st,ex,pay,res]=await Promise.all([dbList('class',1),dbList('student',1),dbList('exam'),dbList(k==='salary'?'salary':'examfee'),k==='result'?dbList('result'):[]])}catch(e){A.innerHTML=card('তথ্য আনা যায়নি: '+esc(e.message));return}
@@ -281,7 +298,7 @@ async function grid(k){
  if(k!=='salary'&&!ex.find(x=>x.id===GE))GE=ex[0].id;
  const E=k==='salary'?null:ex.find(x=>x.id===GE),key=k==='salary'?GM:GE,fk=k==='salary'?'month':'exam';
  if(k==='result'&&res.some(r=>r.data.examId===GE&&!r.data.calc)){try{CLS=cl;await syncExam(GE,false);res=await dbList('result')}catch(e){alert(e.message)}}
- PAY=pay.filter(p=>p.data[fk]===key);if(k==='result'){RES=res;CLS=cl}RS=[];RN=E?E.data.name:'';
+ PAY=pay.filter(p=>p.data[fk]===key);if(k==='result'){RES=res;CLS=cl}RS=[];RN=E?E.data.name:'';RY=E?examYear(E.data):'';
  const paid=id=>PAY.find(p=>p.data.sid===id),nm=cl.map(c=>c.data.name);
  st.forEach(s=>{if(!nm.includes(s.data.cls))nm.push(s.data.cls)});
  const dflt=n=>k==='salary'?(+cl.find(c=>c.data.name===n)?.data.fee||0):(+E.data.fee||0);
@@ -296,7 +313,7 @@ async function grid(k){
    if(p)sum+=+p.data.amount||0;
    return `<div class="row"><label style="display:flex;gap:10px;align-items:center;flex:1"><input type="checkbox" ${p?'checked':''} onchange="pay('${k}',this,'${s.id}')">${h}</label><input class="mini" type="number" id="a_${s.id}" value="${p?p.data.amount:dflt(n)}" style="width:92px"></div>`}).join('');
   return card((k==='result'&&!(cl.find(c=>c.data.name===n)?.data.books||[]).length?'<div class="warn">এই জামাতে কিতাব যোগ করা হয়নি — 🏫 জামাত ট্যাবে কিতাব যোগ করলে প্রতিটি কিতাবের নম্বর দেওয়া যাবে।</div>':'')+(rows||'<div class="placeholder">এই জামাতে ফি পরিশোধকারী কেউ নেই</div>')+(k==='result'&&res.some(r=>r.data.examId===GE&&r.data.cls===n)?`<p style="margin:12px 0 0"><button class="primary" onclick="tabSheet(${esc(JSON.stringify(n))})">📄 এই জামাতের ফলাফল শিট (PDF)</button></p>`:''),'🎓 '+esc(n)+` <span class="tag">${bn(pc)}/${bn(all.length)}</span>`)}).join('');
- const sel=k==='salary'?`<input type="month" class="search" value="${GM}" onchange="GM=this.value||GM;grid('salary')">`:`<select class="search" onchange="GE=this.value;grid('${k}')">${ex.map(x=>`<option value="${x.id}" ${x.id===GE?'selected':''}>${esc(x.data.name)}</option>`).join('')}</select>`;
+ const sel=k==='salary'?`<input type="month" class="search" value="${GM}" onchange="GM=this.value||GM;grid('salary')">`:`<select class="search" onchange="GE=this.value;grid('${k}')">${ex.map(x=>`<option value="${x.id}" ${x.id===GE?'selected':''}>${esc(x.data.name)}${examYear(x.data)?' ('+esc(examYear(x.data))+')':''}</option>`).join('')}</select>`;
  const info=k==='result'?`ফি পরিশোধ করেছে ${bn(tp)} জন — শুধু তাদের নামই এখানে আসে। ফি বাকি ${bn(tt-tp)} জন।<br>অনুপস্থিত হলে ঘরে <b>অ</b>, স্থগিত হলে <b>স্থগিত</b> লিখুন। আগে সংরক্ষণ করুন, তারপর ফলাফল শিট ডাউনলোড করুন।`:`মোট ${bn(tt)} জন · পরিশোধ ${bn(tp)} · বকেয়া ${bn(tt-tp)} · আদায় ৳${bn(sum)}`;
  A.innerHTML=card(sel+`<div class="warn" style="margin:0">${info}</div>`)+secs+(k==='result'?card(`<button class="primary" onclick="saveRes()">ফলাফল সংরক্ষণ করুন</button> <button class="secondary" onclick="tabSheet()">📄 সব জামাতের ফলাফল শিট (PDF)</button> <button class="secondary" onclick="sheetAll()">🖨 সবার ব্যক্তিগত সিট</button> <span class="msg" id="gr_m"></span>`):'');
  scrollTo(0,y)}
@@ -307,7 +324,7 @@ async function saveRes(){
  const m=$('#gr_m');
  for(const{s,bk}of RS)for(let j=0;j<bk.length;j++){const el=$('#m_'+s.id+'_'+j),v=el.value.trim();if(v&&markOf(v)===null){m.textContent=`${s.data.name} — "${bk[j]}": ০ থেকে ১০০ এর মধ্যে নম্বর, অ অথবা স্থগিত লিখুন।`;el.focus();return}}
  m.textContent='সংরক্ষণ হচ্ছে…';
- try{const ops=[],dels=[];for(const{s,r,bk}of RS){const base={exam:RN,examId:GE,sid:s.id,cls:s.data.cls,roll:s.data.roll,name:s.data.name,father:s.data.father||''},same=r&&['cls','roll','name','father'].every(f=>(r.data[f]||'')===(base[f]||''));let d=null;
+ try{const ops=[],dels=[];for(const{s,r,bk}of RS){const base={exam:RN,examId:GE,sid:s.id,cls:s.data.cls,roll:s.data.roll,name:s.data.name,father:s.data.father||'',year:RY},same=r&&['cls','roll','name','father'].every(f=>(r.data[f]||'')===(base[f]||''));let d=null;
   if(bk.length){const subs={};bk.forEach((b,j)=>{const v=($('#m_'+s.id+'_'+j).value||'').trim();if(v)subs[b]=v});if(Object.keys(subs).length){if(same&&stable(r.data.subs)===stable(subs))continue;d={...base,subs,marks:tot(subs),avg:avg(subs)}}}
   else{const v=($('#m_'+s.id).value||'').trim();if(v){if(same&&r.data.marks===v)continue;d={...base,marks:v}}}
   if(d)ops.push({type:'result',data:d,id:r?r.id:undefined});else if(r)dels.push(r.id)}
@@ -320,7 +337,7 @@ function ranks(a){const g={},m={};a.forEach(x=>{const v=parseFloat(en(x.data.mar
  Object.values(g).forEach(l=>{l.sort((p,q)=>q[1]-p[1]);l.forEach((e,i)=>{m[e[0]]=i&&e[1]===l[i-1][1]?m[l[i-1][0]]:i+1})});return m}
 function shHTML(x){
  const d=x.data,c=d.calc||{},sb=d.subs||{},has=Object.keys(sb).length,bk=c.rule?.books?.length?c.rule.books:Object.keys(sb),fl=c.fail||[],tr=(l,v)=>`<tr class="tt"><td colspan="2">${l}</td><td>${v}</td></tr>`,show=v=>{const m=markOf(v);return m==='A'?'অনুপস্থিত':m==='W'?'স্থগিত':v==null||v===''?'—':bn(v)};
- return `<div class="sheet"><div class="sh-h"><img src="${logo()}" alt=""><div><h2>${esc(ST.name)}</h2><p>${esc(ST.address)}</p>${ST.phone?`<p>মোবাইল: ${esc(ST.phone)}</p>`:''}</div></div><div class="sh-t">রেজাল্ট সিট — ${esc(d.exam)}</div><div class="sh-i"><div>নাম: <b>${esc(d.name)}</b></div><div>জামাত: <b>${esc(d.cls)}</b></div><div>রোল: <b>${esc(bn(d.roll))}</b></div><div>${d.father?'পিতার নাম: <b>'+esc(d.father)+'</b>':''}</div></div><table><tr><th style="width:60px">ক্রমিক</th><th>কিতাব</th><th style="width:130px">প্রাপ্ত নম্বর</th></tr>${has?bk.map((b,i)=>`<tr><td>${bn(i+1)}</td><td>${esc(b)}</td><td class="${fl.includes(b)?'fl':''}">${esc(show(sb[b]))}</td></tr>`).join('')+tr('মোট নম্বর',esc(nb(d.marks||'')))+tr('গড় নম্বর',esc(nb(d.avg||''))):tr('ফলাফল',esc(nb(d.marks||'')))}${c.div?tr('বিভাগ',esc(c.div)):''}${c.pos?tr('মেধাস্থান',od(c.pos)):''}</table><div class="sh-d">প্রদানের তারিখ: ${new Intl.DateTimeFormat('bn-BD',{dateStyle:'long'}).format(new Date())}</div><div class="sh-s"><div>শ্রেণি শিক্ষক</div><div>অভিভাবক</div><div>পরিচালক</div></div></div>`}
+ return `<div class="sheet"><div class="sh-h"><img src="${logo()}" alt=""><div><h2>${esc(ST.name)}</h2><p>${esc(ST.address)}</p>${ST.phone?`<p>মোবাইল: ${esc(ST.phone)}</p>`:''}</div></div><div class="sh-t">রেজাল্ট সিট — ${esc(d.exam)}</div><div class="sh-i"><div>নাম: <b>${esc(d.name)}</b></div><div>জামাত: <b>${esc(d.cls)}</b></div><div>রোল: <b>${esc(bn(d.roll))}</b></div><div>${d.father?'পিতার নাম: <b>'+esc(d.father)+'</b>':''}</div>${d.year?`<div>সন: <b>${esc(d.year)}</b></div>`:''}</div><table><tr><th style="width:60px">ক্রমিক</th><th>কিতাব</th><th style="width:130px">প্রাপ্ত নম্বর</th></tr>${has?bk.map((b,i)=>`<tr><td>${bn(i+1)}</td><td>${esc(b)}</td><td class="${fl.includes(b)?'fl':''}">${esc(show(sb[b]))}</td></tr>`).join('')+tr('মোট নম্বর',esc(nb(d.marks||'')))+tr('গড় নম্বর',esc(nb(d.avg||''))):tr('ফলাফল',esc(nb(d.marks||'')))}${c.div?tr('বিভাগ',esc(c.div)):''}${c.pos?tr('মেধাস্থান',od(c.pos)):''}</table><div class="sh-d">প্রদানের তারিখ: ${new Intl.DateTimeFormat('bn-BD',{dateStyle:'long'}).format(new Date())}</div><div class="sh-s"><div>শ্রেণি শিক্ষক</div><div>অভিভাবক</div><div>পরিচালক</div></div></div>`}
 function showSh(a){$('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="print()">🖨 প্রিন্ট / PDF সংরক্ষণ</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+a.map(shHTML).join('');$('#shw').style.display='block';document.body.style.overflow='hidden';$('#shw').scrollTop=0}
 function shClose(){$('#pgcss')?.remove();PAGES=[];$('#shw').style.display='none';$('#shw').innerHTML='';document.body.style.overflow=''}
 function sheet(id){const x=RES.find(r=>r.id===id);if(x)showSh([x])}
@@ -389,6 +406,102 @@ function rtpl(){if(RE.slots.length&&!confirm('বর্তমান সাজা
 const rsave=()=>once(async()=>{rsync();const m=$('#ad_m');if(!RE.days.length)return m.textContent='অন্তত একটি বার নির্বাচন করুন।';if(!RE.slots.some(s=>s.k==='c'))return m.textContent='অন্তত একটি ক্লাস যোগ করুন।';
  m.textContent='সংরক্ষণ হচ্ছে…';try{await dbSave('routine',{cls:RE.cls,days:RE.days,start:RE.start,slots:RE.slots},RE.id||undefined);await rman()}catch(e){m.textContent=e.message}});
 async function rdel(id){if(!confirm('এই রুটিন মুছে ফেলবেন?'))return;try{await dbDel(id);await rman()}catch(e){alert(e.message)}}
+
+/* ===== সন (শিক্ষাবর্ষ): বর্ষ শুরু ও শেষ ===== */
+const todayS=()=>new Date().toLocaleDateString('en-CA'),fmtD=v=>v?bn(String(v).split('-').reverse().join('-')):'—';
+const YRS=()=>Array.isArray(ST.years)?ST.years:[];
+const yst=y=>{const t=todayS();return y.closed?'শেষ':t<y.start?'আসন্ন':t>y.end?'শেষ':'চলমান'};
+const activeYear=()=>YRS().filter(y=>yst(y)==='চলমান').sort((a,b)=>a.start<b.start?1:-1)[0]||null;
+const yCmp=(a,b)=>(parseInt(en(b))||0)-(parseInt(en(a))||0);
+const examYear=d=>{d=d||{};const y=String(d.year||'').trim();if(y)return y;const m=en(String(d.date||'')).match(/^(\d{4})/)||en(String(d.name||'')).match(/(\d{4})/);return m?bn(m[1]):''};
+async function saveYears(a){const d={...ST};delete d._id;d.years=a;await dbSave('settings',d,ST._id);await loadST()}
+function yman(id){
+ const ys=YRS(),e=id&&ys.find(y=>y.id===id),a=activeYear(),y0=new Date().getFullYear(),
+  f=[['name','সন / শিক্ষাবর্ষের নাম (যেমন: '+bn(y0)+')'],['start','বর্ষ শুরুর তারিখ','date'],['end','বর্ষ শেষের তারিখ','date']];
+ $('#adm').innerHTML=card(`<div class="warn" style="margin:0">${a?`চলমান শিক্ষাবর্ষ: <b>${esc(a.name)}</b> (${fmtD(a.start)} থেকে ${fmtD(a.end)})`:'এখন কোনো শিক্ষাবর্ষ চলমান নেই।'}<br>বর্ষের শুরু ও শেষের তারিখ অনুযায়ী বর্ষ নিজে থেকেই চালু ও শেষ হয়। চাইলে হাতে "বর্ষ শেষ" করা যায়। হাজিরা শুধু চলমান বর্ষের তারিখের মধ্যে নেওয়া যায়।</div>`)+
+ card(form(f,e||{name:bn(y0),start:y0+'-01-01',end:y0+'-12-31'})+`<p><button class="primary" onclick="ysave('${e?e.id:''}')">${e?'হালনাগাদ করুন':'▶ নতুন বর্ষ শুরু করুন'}</button> ${e?`<button class="secondary" onclick="yman()">বাতিল</button>`:''} <span class="msg" id="ad_m"></span></p>`,(e?'সম্পাদনা: ':'নতুন বর্ষ: ')+'📅 শিক্ষাবর্ষ')+
+ card(ys.slice().sort((p,q)=>p.start<q.start?1:-1).map(y=>{const t=yst(y),inR=y.start<=todayS()&&todayS()<=y.end;
+  return `<div class="row"><div><b>${esc(y.name)}</b> <span class="tag"${t==='চলমান'?' style="background:var(--acc);color:var(--card)"':''}>${t}</span><br><small>${fmtD(y.start)} → ${fmtD(y.end)}</small></div><div class="acts">${t==='চলমান'?`<button class="secondary" onclick="yend('${y.id}')">⏹ বর্ষ শেষ</button>`:y.closed&&inR?`<button class="secondary" onclick="yopen('${y.id}')">▶ আবার চালু</button>`:''}<button class="secondary" onclick="yman('${y.id}')">✎</button><button class="secondary del" onclick="ydel('${y.id}')">🗑</button></div></div>`}).join('')||none,'সংরক্ষিত শিক্ষাবর্ষ ('+bn(ys.length)+')')
+}
+const ysave=id=>once(async()=>{
+ const m=$('#ad_m'),d=collect([['name'],['start'],['end']]);
+ if(!d.name)return m.textContent='সন / শিক্ষাবর্ষের নাম দিন।';if(!d.start||!d.end)return m.textContent='শুরু ও শেষের তারিখ দিন।';if(d.end<d.start)return m.textContent='শেষের তারিখ শুরুর আগে হতে পারে না।';
+ const a=YRS().map(y=>({...y}));if(a.some(y=>y.id!==id&&nfc(y.name)===nfc(d.name)))return m.textContent='এই নামে আগেই একটি বর্ষ আছে।';
+ if(id)Object.assign(a.find(y=>y.id===id),d);
+ else{const cl=a.filter(y=>!y.closed&&y.start<=d.end&&d.start<=y.end);
+  if(cl.length){if(!confirm('"'+cl.map(y=>y.name).join('، ')+'" বর্ষের সময়ের সাথে মিলে যাচ্ছে। সেটি শেষ করে নতুন বর্ষ শুরু করবেন?'))return;cl.forEach(y=>y.closed=true)}
+  a.push({id:Date.now().toString(36),...d,closed:false})}
+ m.textContent='সংরক্ষণ হচ্ছে…';try{await saveYears(a);yman()}catch(e){m.textContent=e.message}});
+const yend=id=>once(async()=>{if(!confirm('এই বর্ষ শেষ করবেন? এরপর এই বর্ষে নতুন হাজিরা নেওয়া যাবে না (পুরনো তথ্য থাকবে)।'))return;
+ try{const a=YRS().map(y=>({...y}));const y=a.find(z=>z.id===id);y.closed=true;if(y.end>todayS())y.end=todayS();await saveYears(a);yman()}catch(e){alert(e.message)}});
+const yopen=id=>once(async()=>{try{const a=YRS().map(y=>({...y}));a.forEach(y=>{if(y.id!==id&&yst(y)==='চলমান')y.closed=true});a.find(z=>z.id===id).closed=false;await saveYears(a);yman()}catch(e){alert(e.message)}});
+const ydel=id=>once(async()=>{if(!confirm('এই বর্ষটি তালিকা থেকে মুছবেন? (পরীক্ষা, ফলাফল ও হাজিরার তথ্য মুছবে না।)'))return;
+ try{await saveYears(YRS().filter(y=>y.id!==id));yman()}catch(e){alert(e.message)}});
+const prOpts=y=>PX.filter(x=>x.y===y).map(x=>`<option value="${esc(x.exam_id)}">${esc(x.exam)}</option>`).join('');
+function prYear(){$('#pr_e').innerHTML=prOpts($('#pr_y').value);$('#pr_out').innerHTML='';PR=null}
+
+/* ===== ছাত্র হাজিরা: জামাত অনুযায়ী, মাসভিত্তিক জমা (প্রতি জামাত+মাসে একটি তথ্য) ===== */
+let AD={cl:[],st:[],at:[]},AA={cls:'',date:'',s:{},saved:false};
+const rollSort=(a,b)=>(+en(a.data.roll)||0)-(+en(b.data.roll)||0);
+async function loadAtt(){
+ const[cl,st]=await Promise.all([dbList('class',1),dbList('student',1)]);
+ let at=[],err='';try{at=await dbList('attendance')}catch(e){err=e.message}
+ return{cl,st,at,err}
+}
+function attTable(cls,mo){
+ const{st,at}=AD,ss=st.filter(s=>(s.data.cls||'অন্যান্য')===cls).sort(rollSort),rec=at.find(x=>x.data.cls===cls&&x.data.month===mo),ds=rec?Object.keys(rec.data.days||{}).sort():[];
+ if(!ss.length)return '<div class="placeholder">এই জামাতে কোনো ছাত্র নেই।</div>';
+ if(!ds.length)return '<div class="placeholder">এই মাসে এই জামাতের কোনো হাজিরা নেওয়া হয়নি।</div>';
+ const dd=ds.map(d=>rec.data.days[d]),mk=(s,x)=>(x.a||[]).includes(s.id)?'a':(x.l||[]).includes(s.id)?'l':'p',c='style="text-align:center',
+  cell=m=>m==='p'?`<td ${c};color:var(--acc)">✓</td>`:m==='a'?`<td ${c};color:#e5483d;font-weight:700">অ</td>`:`<td ${c};color:#d98a1c;font-weight:700">ছু</td>`;
+ return `<div class="tablewrap"><table><tr><th>রোল</th><th>নাম</th>${ds.map(d=>`<th ${c}">${bn(+d)}</th>`).join('')}<th>উপস্থিত</th><th>%</th></tr>`+
+  ss.map(s=>{let p=0;const cs=dd.map(x=>{const m=mk(s,x);if(m==='p')p++;return cell(m)}).join('');return `<tr><td>${esc(nb(String(s.data.roll||'')))}</td><td>${esc(s.data.name)}</td>${cs}<td><b>${bn(p)}/${bn(ds.length)}</b></td><td>${bn(Math.round(p*100/ds.length))}%</td></tr>`}).join('')+
+  `<tr class="tt"><td colspan="2"><b>মোট উপস্থিত</b></td>${dd.map(x=>`<td ${c}"><b>${bn(ss.filter(s=>mk(s,x)==='p').length)}</b></td>`).join('')}<td></td><td></td></tr></table></div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">✓ উপস্থিত · অ অনুপস্থিত · ছু ছুটি। কলামের সংখ্যা = তারিখ।</p>`
+}
+function attView(){$('#at_o').innerHTML=attTable($('#at_c').value,$('#at_m').value||todayS().slice(0,7))}
+/* --- অ্যাডমিন: হাজিরা নেওয়া --- */
+async function aman(){
+ let d;try{d=await loadAtt()}catch(e){if($('#adm'))$('#adm').innerHTML=card('তথ্য আনা যায়নি: '+esc(e.message));return}
+ if(AT!=='attendance'||!$('#adm'))return;AD=d;
+ if(!d.cl.length||!d.st.length){$('#adm').innerHTML=card('আগে "🏫 জামাত" ও "🎓 ছাত্র" ট্যাব থেকে জামাত ও ছাত্র যোগ করুন।');return}
+ const nm=d.cl.map(c=>c.data.name);if(!nm.includes(AA.cls))AA.cls=nm[0];if(!AA.date)AA.date=todayS();
+ aload(d.err)
+}
+function aload(err){
+ const ss=AD.st.filter(s=>s.data.cls===AA.cls),rec=AD.at.find(x=>x.data.cls===AA.cls&&x.data.month===AA.date.slice(0,7)),dd=rec?.data.days?.[AA.date.slice(8,10)];
+ AA.s={};ss.forEach(s=>AA.s[s.id]=dd?((dd.a||[]).includes(s.id)?'a':(dd.l||[]).includes(s.id)?'l':'p'):'p');AA.saved=!!dd;adraw(err)
+}
+function adraw(err){
+ const ss=AD.st.filter(s=>s.data.cls===AA.cls).sort(rollSort),ay=activeYear(),y=scrollY;
+ $('#adm').innerHTML=card((err?`<div class="warn">${esc(err)}</div>`:'')+(YRS().length&&!ay?'<div class="warn">এখন কোনো শিক্ষাবর্ষ চলমান নেই — "📅 শিক্ষাবর্ষ" ট্যাব থেকে বর্ষ শুরু করুন।</div>':'')+
+  `<div class="formgrid"><div class="field"><label>জামাত</label><select id="at_c" onchange="AA.cls=this.value;aload()">${AD.cl.map(c=>`<option ${c.data.name===AA.cls?'selected':''}>${esc(c.data.name)}</option>`).join('')}</select></div><div class="field"><label>তারিখ${ay?' (বর্ষ '+esc(ay.name)+')':''}</label><input type="date" id="at_d" value="${AA.date}" ${ay?`min="${ay.start}" max="${ay.end}"`:''} onchange="AA.date=this.value||AA.date;aload()"></div></div>
+  <p style="margin:12px 0 6px;display:flex;gap:6px;flex-wrap:wrap"><button class="secondary" onclick="aall('p')">✓ সবাই উপস্থিত</button><button class="secondary" onclick="aall('a')">অ সবাই অনুপস্থিত</button></p><div class="warn" id="at_s" style="margin:8px 0"></div>`+
+  (ss.map(s=>`<div class="row" id="ar_${s.id}"><div><b>${esc(s.data.name)}</b> <small style="color:var(--muted)">রোল ${esc(s.data.roll)}</small></div><div class="acts">${[['p','✓ উপস্থিত'],['a','অ'],['l','ছুটি']].map(([v,l])=>`<button class="secondary at-${v}" data-v="${v}" onclick="aset('${s.id}','${v}')">${l}</button>`).join('')}</div></div>`).join('')||'<div class="placeholder">এই জামাতে কোনো ছাত্র নেই।</div>')+
+  `<p><button class="primary" onclick="asave()">হাজিরা সংরক্ষণ</button> ${AA.saved?'<button class="secondary del" onclick="adel()">🗑 এই দিনের হাজিরা মুছুন</button>':''} <span class="msg" id="ad_m"></span></p>`,'✅ হাজিরা নিন')+
+  card(attTable(AA.cls,AA.date.slice(0,7)),'🗓 মাসিক হাজিরা — '+esc(AA.cls));
+ aupd();scrollTo(0,y)
+}
+function aupd(){
+ let p=0,a=0,l=0;
+ for(const[id,v]of Object.entries(AA.s)){v==='p'?p++:v==='a'?a++:l++;document.querySelectorAll('#ar_'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+ const e=$('#at_s');if(e)e.innerHTML=`উপস্থিত <b>${bn(p)}</b> · অনুপস্থিত <b>${bn(a)}</b> · ছুটি <b>${bn(l)}</b> · মোট ${bn(p+a+l)}${AA.saved?' · <span style="color:var(--acc)">✓ এই দিনের হাজিরা সংরক্ষিত আছে</span>':' · এই দিনের হাজিরা এখনো নেওয়া হয়নি'}`
+}
+function aset(id,v){AA.s[id]=v;aupd()}
+function aall(v){Object.keys(AA.s).forEach(k=>AA.s[k]=v);aupd()}
+function attDateErr(d){
+ if(!d)return 'তারিখ দিন।';if(d>todayS())return 'ভবিষ্যতের তারিখে হাজিরা নেওয়া যাবে না।';
+ const ys=YRS();if(ys.length&&!ys.some(y=>!y.closed&&y.start<=d&&d<=y.end))return 'এই তারিখে কোনো শিক্ষাবর্ষ চালু নেই। "📅 শিক্ষাবর্ষ" ট্যাব থেকে বর্ষ শুরু করুন বা তারিখ ঠিক করুন।';return ''
+}
+const asave=()=>once(async()=>{
+ const m=$('#ad_m'),er=attDateErr(AA.date);if(er)return m.textContent=er;
+ const ss=AD.st.filter(s=>s.data.cls===AA.cls),mo=AA.date.slice(0,7),day=AA.date.slice(8,10),rec=AD.at.find(x=>x.data.cls===AA.cls&&x.data.month===mo),
+  data=rec?JSON.parse(JSON.stringify(rec.data)):{cls:AA.cls,month:mo,days:{}};
+ data.days=data.days||{};data.days[day]={a:ss.filter(s=>AA.s[s.id]==='a').map(s=>s.id),l:ss.filter(s=>AA.s[s.id]==='l').map(s=>s.id),n:ss.length};
+ m.textContent='সংরক্ষণ হচ্ছে…';try{await dbSave('attendance',data,rec?rec.id:undefined);await aman()}catch(e){m.textContent=e.message}});
+const adel=()=>once(async()=>{
+ if(!confirm('এই দিনের হাজিরা মুছে ফেলবেন?'))return;
+ const mo=AA.date.slice(0,7),day=AA.date.slice(8,10),rec=AD.at.find(x=>x.data.cls===AA.cls&&x.data.month===mo);if(!rec)return;
+ try{const data=JSON.parse(JSON.stringify(rec.data));delete data.days[day];if(Object.keys(data.days).length)await dbSave('attendance',data,rec.id);else await dbDel(rec.id);await aman()}catch(e){alert(e.message)}});
 
 /* ===== ফলাফল হিসাব ===== */
 const PASS=35,DIVS=[['মুমতায',80],['জা.জি.',65],['জায়্যিদ',50],['মাকবুল',35]];
@@ -554,6 +667,7 @@ theme(localStorage.bs_th||(matchMedia('(prefers-color-scheme:dark)').matches?'da
 $('#bnav').innerHTML=['home','student','teacher','result','apply'].map(k=>{const p=P.find(x=>x[0]===k);return `<div class="bi" data-p="${k}" onclick="location.hash='${k}'"><span>${p[2]}</span>${{home:'হোম',apply:'ভর্তি',result:'ফলাফল',student:'ছাত্র',teacher:'শিক্ষক'}[k]}</div>`}).join('');
 (()=>{let k;try{k=JSON.parse(localStorage.bs_known||'null')}catch(e){}(k||PUBT).forEach(t=>t!=='settings'&&cloudList(t).catch(()=>{}))})();
 loadST().then(()=>go());
+if(live())admPre();
 addEventListener('online',()=>{PUBT.forEach(t=>bgFetch(t))});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
  /* নতুন সংস্করণ এলে নিজে থেকেই একবার রিলোড হয়, তাই সবার কাছে দ্রুত পৌঁছায় */
