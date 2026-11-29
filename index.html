@@ -244,7 +244,7 @@ async function dbBatch(saves,dels=[]){
  for(const x of saves)await dbSave(x.type,x.data,x.id);await dbDel(dels)
 }
 async function login(){
- if(OFF)return;
+ if(OFF){const m=$('#lg_m');if(m)m.textContent=OOPS;return}
  const m=$('#lg_m');m.textContent='লগইন হচ্ছে…';
  try{tok=await api('login',{password:$('#lg_p').value});localStorage.bs_tok=tok;admPre();go()}catch(e){m.textContent=e.message}
 }
@@ -324,7 +324,7 @@ const R={
  },
  async apply(){const cl=await dbList('class',1),f=T.admission.f.map(x=>x[0]==='cls'&&cl.length?['cls',x[1],'sel:'+cl.map(c=>c.data.name).join(',')]:x);return hd('অনলাইন ভর্তি আবেদন','ফরম পূরণ করে আবেদন জমা দিন।')+card(`<p style="font-size:13px;white-space:pre-line;margin:0">${esc(ST.admissionInfo)}</p>`,'ভর্তি তথ্য')+card(form(f,{})+`<p><button class="primary" onclick="sendApply()">আবেদন জমা দিন</button> <span class="msg" id="ap_m"></span></p>`,'আবেদন ফরম')},
  async admin(){
-  if(OFF)return hd('🔒 অ্যাডমিন প্যানেল বন্ধ','এই মুহূর্তে অ্যাডমিন প্যানেল খোলা যাবে না।');
+  if(OFF)return hd('⚠️ কোনো একটা সমস্যা হয়েছে','একটু পরে আবার চেষ্টা করুন।');
   if(CLOUD&&!live())return hd('অ্যাডমিন লগইন','শুধু অনুমোদিত প্রশাসকের জন্য।')+card(`<div class="formgrid"><div class="field"><label>পাসওয়ার্ড</label><input id="lg_p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></div></div><p><button class="primary" onclick="login()">লগইন</button> <span class="msg" id="lg_m"></span></p>`);
   return hd('অ্যাডমিন প্যানেল','সব তথ্য এখান থেকে যোগ, সম্পাদনা ও মুছুন।')+(CLOUD?`<p style="text-align:right;margin:0 0 8px"><button class="secondary" onclick="logout()">লগআউট</button></p>${loc().length&&!localStorage.bs_moved?`<div class="warn">এই ডিভাইসে আগের ${bn(loc().length)}টি তথ্য আছে। <button class="secondary" onclick="moveLocal(this)">ড্রাইভে পাঠান</button> <span class="msg" id="mv_m"></span></div>`:''}`:`<div class="warn">⚠️ ডাটাবেজ এখনো যুক্ত করা হয়নি, তাই এখানে যোগ করা তথ্য শুধু এই ডিভাইসে থাকবে—অন্যরা দেখতে পাবে না। ব্রাউজারের ডেটা মুছলে তথ্যও মুছে যাবে।</div>`)+`<div class="tabs">${TAB.map(k=>[k,k==='info'?'🏫 পরিচিতি':(T[k]?T[k].t:G[k])]).map(([k,l])=>`<button id="tb_${k}" onclick="admTab('${k}')">${l}</button>`).join('')}</div><div id="adm"></div>`;
  }
@@ -350,7 +350,7 @@ const sendApply=()=>once(async()=>{
 async function admTab(k){AT=k;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.id==='tb_'+k));
  if(k==='info'){$('#adm').innerHTML=card(form(INFO,ST)+`<p><button class="primary" onclick="saveInfo()">সংরক্ষণ করুন</button> <span class="msg" id="ad_m"></span></p>`,'মাদরাসার পরিচিতি');return}
  $('#adm').innerHTML='<div class="placeholder">লোড হচ্ছে…</div>';if(k==='year')yman();else if(k==='attendance')aman();else if(G[k])grid(k);else if(k==='routine')rman();else manager(k)}
-const saveInfo=()=>once(async()=>{const m=$('#ad_m');try{const d={...collect(INFO),years:YRS(),off:OFF};m.textContent='সংরক্ষণ হচ্ছে…';await dbSave('settings',d,ST._id);await loadST();m.style.color='#08704f';m.textContent='সংরক্ষিত হয়েছে ✓'}catch(e){m.textContent=e.message}});
+const saveInfo=()=>once(async()=>{const m=$('#ad_m');try{const d={...collect(INFO),years:YRS(),off:OFF,rv:RV};m.textContent='সংরক্ষণ হচ্ছে…';await dbSave('settings',d,ST._id);await loadST();m.style.color='#08704f';m.textContent='সংরক্ষিত হয়েছে ✓'}catch(e){m.textContent=e.message}});
 let LAST=[],SC=-1,CL=[];
 async function manager(k,id,pre){
  const s=T[k];let a=[],cl=[],st=[],f=s.f;
@@ -489,7 +489,7 @@ const yst=y=>{const t=todayS();return y.closed?'শেষ':t<y.start?'আসন�
 const activeYear=()=>YRS().filter(y=>yst(y)==='চলমান').sort((a,b)=>a.start<b.start?1:-1)[0]||null;
 const yCmp=(a,b)=>(parseInt(en(b))||0)-(parseInt(en(a))||0);
 const examYear=d=>{d=d||{};const y=String(d.year||'').trim();if(y)return y;const m=en(String(d.date||'')).match(/^(\d{4})/)||en(String(d.name||'')).match(/(\d{4})/);return m?bn(m[1]):''};
-async function saveYears(a){const d={...ST};delete d._id;d.years=a;d.off=OFF;await dbSave('settings',d,ST._id);await loadST()}
+async function saveYears(a){const d={...ST};delete d._id;d.years=a;d.off=OFF;d.rv=RV;await dbSave('settings',d,ST._id);await loadST()}
 function yman(id){
  const ys=YRS(),e=id&&ys.find(y=>y.id===id),a=activeYear(),y0=new Date().getFullYear(),
   f=[['name','সন / শিক্ষাবর্ষের নাম (যেমন: '+bn(y0)+')'],['start','বর্ষ শুরুর তারিখ','date'],['end','বর্ষ শেষের তারিখ','date']];
@@ -719,7 +719,7 @@ function pdfDown(){const a=document.createElement('a');a.href=URL.createObjectUR
 /* অ্যাডমিন প্যানেল গোপন: উপরের লোগোতে পরপর ৫ বার টাচ করলে খোলে */
 let ADM=false,TAPS=0,TAPT=0,NAV=0;
 $('#logoTop').addEventListener('click',()=>{const t=Date.now();TAPS=t-TAPT<1500?TAPS+1:1;TAPT=t;
- if(TAPS<5)return;TAPS=0;if(OFF){try{flash('🔒 অ্যাডমিন প্যানেল বন্ধ আছে',2500)}catch(e){}return}ADM=true;admPre();if(location.hash==='#admin')go();else location.hash='admin'});
+ if(TAPS<5)return;TAPS=0;if(OFF){oops();return}ADM=true;admPre();if(location.hash==='#admin')go();else location.hash='admin'});
 async function go(silent){
  const h=location.hash.slice(1)||'home';let pg=R[h]?h:'home';
  if(pg==='admin'&&!ADM){history.replaceState(null,'','#home');pg='home'}
@@ -758,13 +758,14 @@ new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')bnTree(
 bnTree(document.body);
 $('#appv').textContent=APPV;syncUI();try{if(sessionStorage.bs_ref){sessionStorage.removeItem('bs_ref');flash('✓ রিফ্রেশ হয়েছে — সর্বশেষ সংস্করণ চালু',6000)}if(sessionStorage.bs_new){sessionStorage.removeItem('bs_new');flash('✓ নতুন সংস্করণ চালু হয়েছে',6000)}}catch(e){}
 /* ===== গোপন অন/অফ সুইচ: "অ্যাপ নির্মাতা"-য় ৭ বার টেপ করলে ছোট পাতা খোলে। অফ করলে সব ডিভাইসে শুধু অ্যাডমিন প্যানেল বন্ধ ===== */
-let OFF=false,TC=0,TT;
+let OFF=false,TC=0,TT,RV='';
+const OOPS='⚠️ কোনো একটা সমস্যা হয়েছে। একটু পরে আবার চেষ্টা করুন।';function oops(){CLOUD?flash(OOPS,3500):alert(OOPS)}
 function setOff(v){const was=OFF;OFF=!!v;
  if(OFF&&!was){/* অ্যাডমিন বন্ধ: লগইন সেশন মুছে যায়, অ্যাডমিন পাতা খোলে না — অ্যাপের বাকি অংশ আগের মতোই চলে */tok='';try{ADM=false}catch(e){}try{localStorage.removeItem('bs_tok');MC={};idb('clear')}catch(e){}}
  if(was!==OFF&&ST&&ST.name&&location.hash==='#admin')go()}
 async function checkSwitch(){
  if(!CLOUD){setOff(localStorage.bs_off==='1');return OFF}
- try{const d=await apiRaw('list',{types:['settings']}),s=(d.settings||[])[0],off=!!(s&&s.data&&s.data.off);localStorage.bs_off=off?'1':'';setOff(off);return off}catch(e){return null}
+ try{const d=await apiRaw('list',{types:['settings']}),s=(d.settings||[])[0],off=!!(s&&s.data&&s.data.off);RV=(s&&s.data&&s.data.rv)||'';localStorage.bs_off=off?'1':'';setOff(off);rvCheck(RV);return off}catch(e){return null}
 }
 function credTap(){clearTimeout(TT);TC++;TT=setTimeout(()=>{TC=0},2000);if(TC>=7){TC=0;try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}devOpen()}}
 async function devOpen(){
@@ -773,7 +774,7 @@ async function devOpen(){
  c.innerHTML='<p class="dv-h">অবস্থা দেখা হচ্ছে…</p>';await checkSwitch();devDraw()
 }
 async function devLogin(){const m=$('#dv_m');m.textContent='লগইন হচ্ছে…';try{tok=await api('login',{password:$('#dv_p').value});localStorage.bs_tok=tok;if(!OFF)admPre();devOpen()}catch(e){m.textContent=e.message}}
-function devDraw(){$('#devc').innerHTML=`<p class="dv-s">${OFF?'🔴 অ্যাডমিন প্যানেল বন্ধ':'🟢 অ্যাডমিন প্যানেল চালু'}</p><button class="pwr ${OFF?'off':'on'}" onclick="devToggle()" aria-label="চালু/বন্ধ">⏻</button><p class="dv-h">${OFF?'আইকনে চাপলে সব ডিভাইসে অ্যাডমিন প্যানেল আবার চালু হবে':'আইকনে চাপলে সব ডিভাইসে অ্যাডমিন প্যানেল বন্ধ হয়ে যাবে (অ্যাপের বাকি অংশ চলবে)'}</p>${CLOUD?'':'<div class="warn">ডাটাবেজ (config.js) যুক্ত নেই, তাই এটি শুধু এই ডিভাইসেই কাজ করবে।</div>'}<p class="msg" id="dv_m"></p>`}
+function devDraw(){$('#devc').innerHTML=`<p class="dv-s">${OFF?'🔴 অ্যাডমিন প্যানেল বন্ধ':'🟢 অ্যাডমিন প্যানেল চালু'}</p><button class="pwr ${OFF?'off':'on'}" onclick="devToggle()" aria-label="চালু/বন্ধ">⏻</button><p class="dv-h">${OFF?'আইকনে চাপলে সব ডিভাইসে অ্যাডমিন প্যানেল আবার চালু হবে':'আইকনে চাপলে সব ডিভাইসে অ্যাডমিন প্যানেল বন্ধ হয়ে যাবে (অ্যাপের বাকি অংশ চলবে)'}</p>${CLOUD?'':'<div class="warn">ডাটাবেজ (config.js) যুক্ত নেই, তাই এটি শুধু এই ডিভাইসেই কাজ করবে।</div>'}<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><button class="secondary" onclick="devRefresh()">${CLOUD?'🔄 সব ডিভাইসে রিফ্রেশ করুন':'🔄 এই ডিভাইস রিফ্রেশ করুন'}</button><p class="dv-h">নতুন ফাইল গিটহাবে আপলোডের পর চাপুন — ${CLOUD?'সব ডিভাইস নিজে থেকে রিফ্রেশ হয়ে নতুন সংস্করণ নেবে।':'এই ডিভাইস নতুন সংস্করণ নেবে।'}</p><p class="msg" id="dv_m"></p>`}
 function devClose(){$('#devw').style.display='none';$('#devc').innerHTML='';if(OFF){tok='';localStorage.removeItem('bs_tok')}}
 function devToggle(){if(!OFF&&!confirm('অ্যাডমিন প্যানেল বন্ধ করলে কোনো ডিভাইসে পাসওয়ার্ড দিয়েও ঢোকা যাবে না (অ্যাপের বাকি অংশ চলবে)। নিশ্চিত?'))return;devSet(!OFF)}
 async function devSet(off){
@@ -783,6 +784,21 @@ async function devSet(off){
   else{localStorage.bs_off=off?'1':'';setOff(off)}
   if(off&&CLOUD){devOpen();const m2=$('#dv_m');if(m2)m2.textContent='✓ অ্যাডমিন প্যানেল বন্ধ করা হয়েছে'}else devDraw()
  }catch(e){devDraw();const mm=$('#dv_m');if(mm)mm.textContent=e.message;if(CLOUD&&!live())setTimeout(devOpen,900)}
+}
+/* রিফ্রেশ পাঠানো: সেটিংসে একটি নতুন সংখ্যা (rv) বসে। প্রতিটি ডিভাইস এটি দেখে নিজে থেকে রিফ্রেশ হয়ে নতুন সংস্করণ আনে */
+function rvCheck(rv){
+ if(!rv)return;const mine=localStorage.bs_rv;
+ if(!mine){localStorage.bs_rv=rv;return}
+ if(mine===rv)return;
+ if(['admin','apply'].includes(location.hash.slice(1))||($('#shw')&&$('#shw').style.display==='block')){PEND=true;try{syncUI()}catch(e){}return}
+ localStorage.bs_rv=rv;hardRefresh();setTimeout(()=>{if(!HR)localStorage.bs_rv=mine},25000)
+}
+async function devRefresh(){
+ const m=$('#dv_m');if(!CLOUD){hardRefresh();return}
+ if(!confirm('সব ডিভাইসে অ্যাপ নিজে থেকে রিফ্রেশ হয়ে নতুন সংস্করণ নেবে। চালাবেন?'))return;
+ m.textContent='পাঠানো হচ্ছে…';
+ try{inval();await loadST();const d={...ST};delete d._id;d.off=OFF;d.rv=String(Date.now());await dbSave('settings',d,ST._id);inval();RV=d.rv;localStorage.bs_rv=d.rv;
+  m.textContent='✓ পাঠানো হয়েছে — সব ডিভাইস ২ মিনিটের মধ্যে রিফ্রেশ হবে';setTimeout(hardRefresh,1500)}catch(e){m.textContent=e.message}
 }
 setOff(localStorage.bs_off==='1');checkSwitch();
 addEventListener('online',checkSwitch);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSwitch()});setInterval(()=>{if(!document.hidden)checkSwitch()},120000);
