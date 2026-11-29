@@ -77,7 +77,11 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .tr{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:7px 0;border-radius:14px;background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--g3)}.tr.kb{border-left-color:var(--gold);background:rgba(227,185,91,.13)}.tr.kn{border-left-color:#2a9d8f;background:rgba(42,157,143,.13)}.tr.km{border-left-color:#e07a3f;background:rgba(224,122,63,.13)}.tr.ko{border-left-color:#8a8fb0}
 .tm{min-width:106px;font-size:12.5px;font-weight:600;color:var(--acc)}.tb{flex:1;min-width:0}.tb b{display:block;font-size:14px}.tb small{color:var(--muted);font-size:12px}.du{font-size:11px;background:var(--soft);color:var(--acc);padding:3px 9px;border-radius:20px;white-space:nowrap}
 @media(max-width:640px){.tm{min-width:92px;font-size:12px}}
-.syncp{height:24px;padding:0 10px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#b8f0d8;font-size:11.5px;white-space:nowrap;line-height:1;margin-top:3px}.syncp.busy{color:#fff}.syncp.off{color:#ffd0a0;border-color:rgba(255,208,160,.5)}.syncp.new{background:var(--gold);color:#3a2a00;border-color:transparent;font-weight:600;animation:pul 1.4s ease-in-out infinite}@keyframes pul{50%{box-shadow:0 0 0 5px rgba(227,185,91,.3)}}
+.syncp{width:auto;min-width:40px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;white-space:nowrap;color:#b8f0d8}.syncp[hidden]{display:none}.syncp .tx{display:none;font-size:12px}@media(min-width:700px){.syncp .tx{display:inline}}
+.syncp.busy{color:#fff}.syncp.busy .si{display:inline-block;animation:spn 1s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}.syncp.off{color:#ffd0a0;border-color:rgba(255,208,160,.5)}.syncp.new{background:var(--gold);color:#3a2a00;border-color:transparent;font-weight:600;animation:pul 1.4s ease-in-out infinite}@keyframes pul{50%{box-shadow:0 0 0 5px rgba(227,185,91,.3)}}
+#toast{position:fixed;top:76px;left:50%;transform:translate(-50%,-8px);z-index:80;background:#04261f;color:#fff;border:1px solid var(--gold);padding:8px 16px;border-radius:22px;font-size:13px;box-shadow:0 8px 22px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}#toast.tap{pointer-events:auto;cursor:pointer;background:var(--gold);color:#3a2a00;font-weight:600}
+.refresh{margin:8px 0 0;padding:9px 12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);cursor:pointer}.refresh b{display:block;font-size:13.5px;color:#fff}.refresh small{color:#8fbfaa;font-size:11px}.refresh:active{background:rgba(227,185,91,.18)}
+@media(max-width:400px){.top-actions{gap:5px}.iconbtn{width:38px;height:38px}.syncp{min-width:38px;padding:0 5px}.madrasa-logo{width:42px;height:42px}.brand{gap:8px}.brand strong{font-size:17px}.brand small{font-size:11px}}
 .sidebar{display:flex;flex-direction:column}.sidebar>*{flex-shrink:0}.side-credit{position:relative;overflow:hidden;margin:auto 0 2px;padding:8px 10px 9px;text-align:center;border-radius:16px;color:#d9f2e6;font-size:11.5px;line-height:1.5;background:radial-gradient(circle at 88% 8%,rgba(227,185,91,.38),transparent 48%),radial-gradient(circle at 8% 100%,rgba(20,150,111,.55),transparent 55%),linear-gradient(145deg,#0d4a3a,#073528 60%,#052a20);border:1px solid rgba(227,185,91,.55);box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 0 0 4px rgba(4,38,31,.55),inset 0 0 0 5px rgba(227,185,91,.18)}
 .side-credit:before{content:"۞";position:absolute;left:-8px;top:-24px;font-size:84px;line-height:1;color:rgba(227,185,91,.13);pointer-events:none}
 .side-credit>*{position:relative}
@@ -97,19 +101,21 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 <body>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><img class="madrasa-logo" id="logoTop" src="logo.jpg" alt="লোগো"><div><strong id="brandName"></strong><small><button class="syncp" id="syncp" onclick="syncTap()" hidden></button></small></div></div>
-  <div class="top-actions"><button class="iconbtn" id="thm" onclick="theme()" title="থিম">🌙</button><button class="iconbtn" onclick="location.hash='notice'" title="নোটিশ">📢</button><button class="iconbtn menu-trigger" onclick="toggleMenu()" aria-label="মেনু">☰</button></div>
+  <div class="brand"><img class="madrasa-logo" id="logoTop" src="logo.jpg" alt="লোগো"><div><strong id="brandName"></strong><small>মাদরাসা শিক্ষা পরিবার</small></div></div>
+  <div class="top-actions"><button class="iconbtn syncp" id="syncp" onclick="syncTap()" hidden></button><button class="iconbtn" id="thm" onclick="theme()" title="থিম">🌙</button><button class="iconbtn" onclick="location.hash='notice'" title="নোটিশ">📢</button><button class="iconbtn menu-trigger" onclick="toggleMenu()" aria-label="মেনু">☰</button></div>
 </header>
 <div class="layout">
 <aside class="sidebar" id="sidebar">
   <div class="menu-profile"><img id="dirImg" src="director.jpg" alt=""><div><strong id="dirName"></strong><small id="dirDes"></small></div></div>
   <div id="navs"></div>
   <div class="side-foot">🌿 <b>জ্ঞান • আদব • আমল</b><br>একটি সুন্দর শিক্ষা পরিবারের প্রত্যয়ে।</div>
+  <div class="nav refresh" onclick="hardRefresh()"><span class="ico">🔄</span><span><b>রিফ্রেশ — নতুন সংস্করণ আনুন</b><small>সংস্করণ <span id="appv"></span> · চাপলেই সব হালনাগাদ হবে</small></span></div>
   <div class="side-credit"><span class="cr-tag">✦ অ্যাপ নির্মাতা ✦</span><b class="cr-name">মাওলানা যাকওয়ান আহমদ</b><div class="cr-line">۞</div><span class="cr-sub">অ্যাপ তৈরি করতে যোগাযোগ করুন</span><a href="tel:01938712111">📞 ০১৯৩৮৭১২১১১</a></div>
 </aside>
 <main class="main"><div id="view"></div><div class="footer" id="foot"></div></main>
 </div></div>
 <div id="shw"></div>
+<div id="toast" onclick="syncTap()"></div>
 <nav class="bnav" id="bnav"></nav>
 <script src="config.js"></script>
 <script>
@@ -122,24 +128,49 @@ let tok=localStorage.bs_tok||'',IM={},AT='info',ST={};
 const live=()=>!!tok&&+tok.split('.')[0]>Date.now();
 /* ===== সিঙ্ক অবস্থা (ওপরের বারের বোতাম) ===== */
 let INF=0,LASTOK=0,SFAIL=false,FLASHT='',FT,PEND=false;
-function syncUI(){const b=$('#syncp');if(!b)return;if(!CLOUD){b.hidden=true;return}b.hidden=false;
- let c='ok',t='☁ সিঙ্ক হয়েছে ✓';
- if(PEND){c='new';t='🆕 আপডেট এসেছে ↻'}
- else if(!navigator.onLine||SFAIL){c='off';t='📴 অফলাইন'}
- else if(FLASHT){c='new';t=FLASHT}
- else if(INF>0||!LASTOK){c='busy';t='⟳ সিঙ্ক হচ্ছে…'}
- b.className='syncp '+c;b.textContent=t;
- b.title=LASTOK?'সর্বশেষ সিঙ্ক: '+new Intl.DateTimeFormat('bn-BD',{timeStyle:'short'}).format(LASTOK)+' — চাপলে এখনই দেখবে নতুন কিছু এসেছে কি না':'চাপলে নতুন কিছু এসেছে কি না দেখবে'
+function syncUI(){
+ const b=$('#syncp'),tt=$('#toast');if(!b)return;if(!CLOUD){b.hidden=true;return}b.hidden=false;
+ let c='ok',i='☁✓',t='সিঙ্ক হয়েছে',msg='',tap=false;
+ if(PEND){c='new';i='🆕';t='আপডেট এসেছে — চাপুন';msg='🆕 নতুন সংস্করণ এসেছে — এখানে চাপুন';tap=true}
+ else if(FLASHT){const w=FLASHT.split(' ');i=w[0];t=w.slice(1).join(' ');c=i==='🆕'?'new':i==='⟳'?'busy':'ok';msg=FLASHT}
+ else if(!navigator.onLine||SFAIL){c='off';i='📴';t='অফলাইন'}
+ else if(INF>0||!LASTOK){c='busy';i='⟳';t='সিঙ্ক হচ্ছে…'}
+ b.className='iconbtn syncp '+c;b.innerHTML='<span class="si">'+i+'</span><span class="tx">'+t+'</span>';
+ b.title=(LASTOK?'সর্বশেষ সিঙ্ক: '+new Intl.DateTimeFormat('bn-BD',{timeStyle:'short'}).format(LASTOK)+' — ':'')+'চাপলে নতুন কিছু এসেছে কি না দেখবে';
+ if(tt){tt.textContent=msg;tt.classList.toggle('on',!!msg);tt.classList.toggle('tap',tap)}
 }
 function flash(t,ms){FLASHT=t;syncUI();clearTimeout(FT);FT=setTimeout(()=>{FLASHT='';syncUI()},ms||5000)}
 async function api(a,b){INF++;syncUI();try{const r=await apiRaw(a,b);LASTOK=Date.now();SFAIL=false;return r}catch(e){if(/ডাটাবেজে সংযোগ/.test(e.message))SFAIL=true;throw e}finally{INF--;syncUI()}}
 function syncTap(){
- if(PEND)return location.reload();
+ if(PEND)return hardRefresh();
  try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}catch(e){}
  const ts=[...PUBT];if(live())ts.push(...ADMT);
- Promise.all(ts.map(t=>Promise.resolve(bgFetch(t)))).then(()=>{if(!FLASHT&&!SFAIL)flash('✓ সবকিছু হালনাগাদ আছে',2500)});syncUI()
+ Promise.all(ts.map(t=>Promise.resolve(bgFetch(t)))).then(()=>{if(!FLASHT&&!SFAIL&&navigator.onLine)flash('✓ সবকিছু হালনাগাদ আছে',2500)});syncUI()
 }
 addEventListener('offline',syncUI);
+/* ===== রিফ্রেশ: পুরনো ক্যাশ ও সার্ভিস ওয়ার্কার সরিয়ে নতুন সংস্করণ আনে। লগইন, থিম ও ডাটাবেজের তথ্য মোছে না ===== */
+const APPV='2026-11-29.7';let HR=false;
+async function hardRefresh(){
+ if(HR)return;
+ if(!navigator.onLine){flash('📴 ইন্টারনেট নেই — রিফ্রেশ হয়নি',3500);return}
+ HR=true;$('#sidebar').classList.remove('open');flash('⟳ নতুন সংস্করণ আনা হচ্ছে…',30000);
+ /* ১) আগে নতুন ফাইল আনা যাচ্ছে কি না দেখা হয়। না গেলে কিছুই মোছা হয় না, তাই অ্যাপ নষ্ট হয় না */
+ try{
+  const r=await Promise.race([fetch('index.html',{cache:'reload'}),new Promise((_,j)=>setTimeout(()=>j(new Error('time')),15000))]);
+  if(!r.ok)throw new Error('http '+r.status);await r.text();
+  await Promise.all(['config.js','manifest.webmanifest','sw.js'].map(f=>fetch(f,{cache:'reload'}).catch(()=>{})))
+ }catch(e){HR=false;flash('❌ সংযোগ হয়নি — একটু পরে আবার চাপুন',4500);return}
+ /* ২) পুরনো ক্যাশ ও সার্ভিস ওয়ার্কার সরানো */
+ try{if(window.caches)for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+ try{if(navigator.serviceWorker)for(const g of await navigator.serviceWorker.getRegistrations())await g.unregister()}catch(e){}
+ try{MC={};await idb('clear')}catch(e){}
+ try{sessionStorage.bs_ref='1';sessionStorage.removeItem('bs_rl')}catch(e){}
+ /* ৩) নতুন করে লোড (ঠিকানার শেষে সময় যোগ হয়, লোডের পর আবার সরে যায়) */
+ location.replace(location.pathname+'?r='+Date.now()+location.hash);
+ setTimeout(()=>location.reload(),4000)
+}
+if(/[?&]r=\d+/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+
 async function apiRaw(action,body){
  let j;
  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);try{const r=await fetch(API,{method:'POST',signal:ac.signal,body:JSON.stringify({action,token:live()?tok:'',...body})});j=await r.json()}finally{clearTimeout(tm)}}
@@ -714,7 +745,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.hasAttribute&&t.hasA
 document.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('input[type=date],input[type=month]')){const s=t.nextElementSibling;if(s&&s.classList.contains('bd'))bdShow(t,s)}});
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')bnTree(m.target);else m.addedNodes.forEach(bnTree)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 bnTree(document.body);
-syncUI();try{if(sessionStorage.bs_new){sessionStorage.removeItem('bs_new');flash('✓ নতুন সংস্করণ চালু হয়েছে',6000)}}catch(e){}
+$('#appv').textContent=APPV;syncUI();try{if(sessionStorage.bs_ref){sessionStorage.removeItem('bs_ref');flash('✓ রিফ্রেশ হয়েছে — সর্বশেষ সংস্করণ চালু',6000)}if(sessionStorage.bs_new){sessionStorage.removeItem('bs_new');flash('✓ নতুন সংস্করণ চালু হয়েছে',6000)}}catch(e){}
 loadST().then(()=>go());
 if(live())admPre();
 addEventListener('online',()=>{syncUI();PUBT.forEach(t=>bgFetch(t))});
