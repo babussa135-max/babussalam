@@ -77,6 +77,16 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .tr{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:7px 0;border-radius:14px;background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--g3)}.tr.kb{border-left-color:var(--gold);background:rgba(227,185,91,.13)}.tr.kn{border-left-color:#2a9d8f;background:rgba(42,157,143,.13)}.tr.km{border-left-color:#e07a3f;background:rgba(224,122,63,.13)}.tr.ko{border-left-color:#8a8fb0}
 .tm{min-width:106px;font-size:12.5px;font-weight:600;color:var(--acc)}.tb{flex:1;min-width:0}.tb b{display:block;font-size:14px}.tb small{color:var(--muted);font-size:12px}.du{font-size:11px;background:var(--soft);color:var(--acc);padding:3px 9px;border-radius:20px;white-space:nowrap}
 @media(max-width:640px){.tm{min-width:92px;font-size:12px}}
+.syncp{height:24px;padding:0 10px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#b8f0d8;font-size:11.5px;white-space:nowrap;line-height:1;margin-top:3px}.syncp.busy{color:#fff}.syncp.off{color:#ffd0a0;border-color:rgba(255,208,160,.5)}.syncp.new{background:var(--gold);color:#3a2a00;border-color:transparent;font-weight:600;animation:pul 1.4s ease-in-out infinite}@keyframes pul{50%{box-shadow:0 0 0 5px rgba(227,185,91,.3)}}
+.sidebar{display:flex;flex-direction:column}.sidebar>*{flex-shrink:0}.side-credit{position:relative;overflow:hidden;margin:auto 0 2px;padding:8px 10px 9px;text-align:center;border-radius:16px;color:#d9f2e6;font-size:11.5px;line-height:1.5;background:radial-gradient(circle at 88% 8%,rgba(227,185,91,.38),transparent 48%),radial-gradient(circle at 8% 100%,rgba(20,150,111,.55),transparent 55%),linear-gradient(145deg,#0d4a3a,#073528 60%,#052a20);border:1px solid rgba(227,185,91,.55);box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 0 0 4px rgba(4,38,31,.55),inset 0 0 0 5px rgba(227,185,91,.18)}
+.side-credit:before{content:"۞";position:absolute;left:-8px;top:-24px;font-size:84px;line-height:1;color:rgba(227,185,91,.13);pointer-events:none}
+.side-credit>*{position:relative}
+.side-credit .cr-tag{display:inline-block;padding:2px 11px;border-radius:20px;background:linear-gradient(135deg,#f3d27a,#d9a63f);color:#3a2a00;font-size:10.5px;font-weight:700;letter-spacing:.4px;box-shadow:0 3px 10px rgba(227,185,91,.35)}
+.side-credit .cr-name{display:block;margin:5px 0 0;color:#fff;font-size:15.5px;line-height:1.3;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.side-credit .cr-line{display:flex;align-items:center;gap:8px;margin:2px 4px;color:var(--gold);font-size:9px;line-height:1}.side-credit .cr-line:before,.side-credit .cr-line:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(227,185,91,.7))}.side-credit .cr-line:after{transform:scaleX(-1)}
+.side-credit .cr-sub{display:block;color:#b9dccb;font-size:11px}
+.side-credit a{display:inline-flex;align-items:center;gap:7px;margin-top:5px;padding:4px 14px;border-radius:22px;background:linear-gradient(135deg,#f3d27a,#d9a63f);color:#2e2100;text-decoration:none;font-size:13.5px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.35)}.side-credit a:active{transform:scale(.97)}
+@media(max-height:800px){.sidebar .nav{padding:8px 12px;margin:1px 0}.side-foot{margin-top:8px;padding:9px 12px}.menu-profile{padding-bottom:10px}.side-label{padding:8px 10px 3px}}
 .at-p.on{background:var(--g3);color:#fff;border-color:transparent}.at-a.on{background:#e5483d;color:#fff;border-color:transparent}.at-l.on{background:#d98a1c;color:#fff;border-color:transparent}
 .bnav{display:none}
 @media(max-width:800px){.layout{padding-bottom:96px}.bnav{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:40;background:linear-gradient(120deg,#04261f,#0b5a45);border-radius:22px;padding:7px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
@@ -87,7 +97,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 <body>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><img class="madrasa-logo" id="logoTop" src="logo.jpg" alt="লোগো"><div><strong id="brandName"></strong><small>মাদরাসা শিক্ষা পরিবার</small></div></div>
+  <div class="brand"><img class="madrasa-logo" id="logoTop" src="logo.jpg" alt="লোগো"><div><strong id="brandName"></strong><small><button class="syncp" id="syncp" onclick="syncTap()" hidden></button></small></div></div>
   <div class="top-actions"><button class="iconbtn" id="thm" onclick="theme()" title="থিম">🌙</button><button class="iconbtn" onclick="location.hash='notice'" title="নোটিশ">📢</button><button class="iconbtn menu-trigger" onclick="toggleMenu()" aria-label="মেনু">☰</button></div>
 </header>
 <div class="layout">
@@ -95,6 +105,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
   <div class="menu-profile"><img id="dirImg" src="director.jpg" alt=""><div><strong id="dirName"></strong><small id="dirDes"></small></div></div>
   <div id="navs"></div>
   <div class="side-foot">🌿 <b>জ্ঞান • আদব • আমল</b><br>একটি সুন্দর শিক্ষা পরিবারের প্রত্যয়ে।</div>
+  <div class="side-credit"><span class="cr-tag">✦ অ্যাপ নির্মাতা ✦</span><b class="cr-name">মাওলানা যাকওয়ান আহমদ</b><div class="cr-line">۞</div><span class="cr-sub">অ্যাপ তৈরি করতে যোগাযোগ করুন</span><a href="tel:01938712111">📞 ০১৯৩৮৭১২১১১</a></div>
 </aside>
 <main class="main"><div id="view"></div><div class="footer" id="foot"></div></main>
 </div></div>
@@ -109,7 +120,27 @@ const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const en=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)),tot=o=>{const v=Object.values(o).map(x=>parseFloat(en(x))).filter(x=>!isNaN(x));return v.length?String(Math.round(v.reduce((a,b)=>a+b,0)*100)/100):''},nb=v=>/^[\d.]+$/.test(v)?bn(v):v,avg=o=>{const v=Object.values(o).map(x=>parseFloat(en(x))).filter(x=>!isNaN(x));return v.length?String(Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)/100):''};
 let tok=localStorage.bs_tok||'',IM={},AT='info',ST={};
 const live=()=>!!tok&&+tok.split('.')[0]>Date.now();
-async function api(action,body){
+/* ===== সিঙ্ক অবস্থা (ওপরের বারের বোতাম) ===== */
+let INF=0,LASTOK=0,SFAIL=false,FLASHT='',FT,PEND=false;
+function syncUI(){const b=$('#syncp');if(!b)return;if(!CLOUD){b.hidden=true;return}b.hidden=false;
+ let c='ok',t='☁ সিঙ্ক হয়েছে ✓';
+ if(PEND){c='new';t='🆕 আপডেট এসেছে ↻'}
+ else if(!navigator.onLine||SFAIL){c='off';t='📴 অফলাইন'}
+ else if(FLASHT){c='new';t=FLASHT}
+ else if(INF>0||!LASTOK){c='busy';t='⟳ সিঙ্ক হচ্ছে…'}
+ b.className='syncp '+c;b.textContent=t;
+ b.title=LASTOK?'সর্বশেষ সিঙ্ক: '+new Intl.DateTimeFormat('bn-BD',{timeStyle:'short'}).format(LASTOK)+' — চাপলে এখনই দেখবে নতুন কিছু এসেছে কি না':'চাপলে নতুন কিছু এসেছে কি না দেখবে'
+}
+function flash(t,ms){FLASHT=t;syncUI();clearTimeout(FT);FT=setTimeout(()=>{FLASHT='';syncUI()},ms||5000)}
+async function api(a,b){INF++;syncUI();try{const r=await apiRaw(a,b);LASTOK=Date.now();SFAIL=false;return r}catch(e){if(/ডাটাবেজে সংযোগ/.test(e.message))SFAIL=true;throw e}finally{INF--;syncUI()}}
+function syncTap(){
+ if(PEND)return location.reload();
+ try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}catch(e){}
+ const ts=[...PUBT];if(live())ts.push(...ADMT);
+ Promise.all(ts.map(t=>Promise.resolve(bgFetch(t)))).then(()=>{if(!FLASHT&&!SFAIL)flash('✓ সবকিছু হালনাগাদ আছে',2500)});syncUI()
+}
+addEventListener('offline',syncUI);
+async function apiRaw(action,body){
  let j;
  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);try{const r=await fetch(API,{method:'POST',signal:ac.signal,body:JSON.stringify({action,token:live()?tok:'',...body})});j=await r.json()}finally{clearTimeout(tm)}}
  catch(e){throw new Error('ডাটাবেজে সংযোগ হয়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।')}
@@ -139,14 +170,14 @@ function refresh(){clearTimeout(RT);RT=setTimeout(()=>{const h=location.hash.sli
 /* একই সময়ের সব পড়ার অনুরোধ একবারে পাঠানো হয়, তাই দ্রুত হয় */
 function fetchType(type){
  if(!Q){const q=Q={types:new Set()};q.p=new Promise(r=>setTimeout(r,15)).then(()=>{Q=null;return api('list',{types:[...q.types]})}).then(d=>{
-  const n=Date.now();for(const t of q.types){if(!d[t])continue;const o=MC[t];if(o&&JSON.stringify(o.d)!==JSON.stringify(d[t]))CHG.add(t);MC[t]={t:n,d:d[t]}}
+  const n=Date.now();for(const t of q.types){if(!d[t])continue;const o=MC[t];if(o&&JSON.stringify(o.d)!==JSON.stringify(d[t])){CHG.add(t);flash('🆕 নতুন তথ্য এসেছে',5000)}MC[t]={t:n,d:d[t]}}
   saveC();if(!ADM){try{localStorage.bs_known=JSON.stringify([...new Set([...JSON.parse(localStorage.bs_known||'[]'),...[...q.types].filter(t=>d[t]&&PUBT.includes(t))])])}catch(e){}}
   return d})}
  Q.types.add(type);return Q.p.then(d=>{if(!d[type])throw new Error('ডাটাবেজ এখনো "'+type+'" ধরনের তথ্য সমর্থন করে না — Apps Script হালনাগাদ করতে হবে।');return d[type].slice()})
 }
 function bgFetch(type){
  if(BGS.has(type))return;BGS.add(type);
- fetchType(type).then(()=>{if(CHG.delete(type))refresh()}).catch(()=>{}).finally(()=>BGS.delete(type))
+ return fetchType(type).then(()=>{if(CHG.delete(type))refresh()}).catch(()=>{}).finally(()=>BGS.delete(type))
 }
 async function cloudList(type){
  await READY;const c=MC[type];
@@ -683,12 +714,13 @@ document.addEventListener('input',e=>{const t=e.target;if(t.hasAttribute&&t.hasA
 document.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('input[type=date],input[type=month]')){const s=t.nextElementSibling;if(s&&s.classList.contains('bd'))bdShow(t,s)}});
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')bnTree(m.target);else m.addedNodes.forEach(bnTree)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 bnTree(document.body);
+syncUI();try{if(sessionStorage.bs_new){sessionStorage.removeItem('bs_new');flash('✓ নতুন সংস্করণ চালু হয়েছে',6000)}}catch(e){}
 loadST().then(()=>go());
 if(live())admPre();
-addEventListener('online',()=>{PUBT.forEach(t=>bgFetch(t))});
+addEventListener('online',()=>{syncUI();PUBT.forEach(t=>bgFetch(t))});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
  /* নতুন সংস্করণ এলে নিজে থেকেই একবার রিলোড হয়, তাই সবার কাছে দ্রুত পৌঁছায় */
- const upd=()=>{if(location.hash==='#admin'||sessionStorage.bs_rl==='1')return;sessionStorage.bs_rl='1';location.reload()};
+ const upd=()=>{if(location.hash==='#admin'||sessionStorage.bs_rl==='1'){PEND=true;syncUI();return}sessionStorage.bs_rl='1';try{sessionStorage.bs_new='1'}catch(e){}location.reload()};
  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='upd')upd()});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
  addEventListener('load',()=>setTimeout(()=>{try{sessionStorage.removeItem('bs_rl')}catch(e){}},4000));
