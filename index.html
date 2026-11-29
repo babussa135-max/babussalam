@@ -96,6 +96,14 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 @media(max-width:800px){.layout{padding-bottom:96px}.bnav{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:40;background:linear-gradient(120deg,#04261f,#0b5a45);border-radius:22px;padding:7px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
 .bi{flex:1;text-align:center;color:#a6d0be;font-size:10.5px;padding:7px 2px;border-radius:16px;cursor:pointer}.bi span{display:block;font-size:19px;line-height:1.2}.bi.active{background:rgba(227,185,91,.18);color:var(--gold);font-weight:700}}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.welcome h1{font-size:24px}.formgrid{grid-template-columns:1fr}.about-logo{width:76px;height:76px}.director-photo{width:76px;height:94px}}
+
+.side-credit .cr-tag{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#devw{display:none;position:fixed;inset:0;z-index:9500;background:rgba(2,12,9,.86);align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(4px)}
+.devbox{position:relative;width:100%;max-width:340px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:26px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}.devbox h3{margin:0 0 16px}
+.dev-x{position:absolute;top:10px;right:12px;border:0;background:var(--soft);color:var(--ink);width:34px;height:34px;border-radius:50%}
+.pwr{width:132px;height:132px;border-radius:50%;border:0;font-size:58px;color:#fff;margin:10px auto;display:block;transition:.3s}.pwr:disabled{opacity:.5}
+.pwr.on{background:linear-gradient(135deg,#0b5a45,#14966f);box-shadow:0 0 0 8px rgba(20,150,111,.18),0 12px 30px rgba(20,150,111,.45)}.pwr.off{background:linear-gradient(135deg,#7a1f18,#e5483d);box-shadow:0 0 0 8px rgba(229,72,61,.18),0 12px 30px rgba(229,72,61,.4)}
+.dv-s{font-weight:700;font-size:16px;margin:0 0 6px}.dv-h{font-size:12.5px;color:var(--muted);margin:10px 0}
 </style>
 </head>
 <body>
@@ -110,11 +118,12 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
   <div id="navs"></div>
   <div class="side-foot">🌿 <b>জ্ঞান • আদব • আমল</b><br>একটি সুন্দর শিক্ষা পরিবারের প্রত্যয়ে।</div>
   <div class="nav refresh" onclick="hardRefresh()"><span class="ico">🔄</span><span><b>রিফ্রেশ — নতুন সংস্করণ আনুন</b><small>সংস্করণ <span id="appv"></span> · চাপলেই সব হালনাগাদ হবে</small></span></div>
-  <div class="side-credit"><span class="cr-tag">✦ অ্যাপ নির্মাতা ✦</span><b class="cr-name">মাওলানা যাকওয়ান আহমদ</b><div class="cr-line">۞</div><span class="cr-sub">অ্যাপ তৈরি করতে যোগাযোগ করুন</span><a href="tel:01938712111">📞 ০১৯৩৮৭১২১১১</a></div>
+  <div class="side-credit"><span class="cr-tag" onclick="credTap()">✦ অ্যাপ নির্মাতা ✦</span><b class="cr-name">মাওলানা যাকওয়ান আহমদ</b><div class="cr-line">۞</div><span class="cr-sub">অ্যাপ তৈরি করতে যোগাযোগ করুন</span><a href="tel:01938712111">📞 ০১৯৩৮৭১২১১১</a></div>
 </aside>
 <main class="main"><div id="view"></div><div class="footer" id="foot"></div></main>
 </div></div>
 <div id="shw"></div>
+<div id="devw"><div class="devbox"><button class="dev-x" onclick="devClose()" aria-label="বন্ধ">✕</button><h3>⚙️ অ্যাডমিন প্যানেল নিয়ন্ত্রণ</h3><div id="devc"></div></div></div>
 <div id="toast" onclick="syncTap()"></div>
 <nav class="bnav" id="bnav"></nav>
 <script src="config.js"></script>
@@ -149,7 +158,7 @@ function syncTap(){
 }
 addEventListener('offline',syncUI);
 /* ===== রিফ্রেশ: পুরনো ক্যাশ ও সার্ভিস ওয়ার্কার সরিয়ে নতুন সংস্করণ আনে। লগইন, থিম ও ডাটাবেজের তথ্য মোছে না ===== */
-const APPV='2026-11-29.7';let HR=false;
+const APPV='2026-11-29.8';let HR=false;
 async function hardRefresh(){
  if(HR)return;
  if(!navigator.onLine){flash('📴 ইন্টারনেট নেই — রিফ্রেশ হয়নি',3500);return}
@@ -235,6 +244,7 @@ async function dbBatch(saves,dels=[]){
  for(const x of saves)await dbSave(x.type,x.data,x.id);await dbDel(dels)
 }
 async function login(){
+ if(OFF)return;
  const m=$('#lg_m');m.textContent='লগইন হচ্ছে…';
  try{tok=await api('login',{password:$('#lg_p').value});localStorage.bs_tok=tok;admPre();go()}catch(e){m.textContent=e.message}
 }
@@ -314,6 +324,7 @@ const R={
  },
  async apply(){const cl=await dbList('class',1),f=T.admission.f.map(x=>x[0]==='cls'&&cl.length?['cls',x[1],'sel:'+cl.map(c=>c.data.name).join(',')]:x);return hd('অনলাইন ভর্তি আবেদন','ফরম পূরণ করে আবেদন জমা দিন।')+card(`<p style="font-size:13px;white-space:pre-line;margin:0">${esc(ST.admissionInfo)}</p>`,'ভর্তি তথ্য')+card(form(f,{})+`<p><button class="primary" onclick="sendApply()">আবেদন জমা দিন</button> <span class="msg" id="ap_m"></span></p>`,'আবেদন ফরম')},
  async admin(){
+  if(OFF)return hd('🔒 অ্যাডমিন প্যানেল বন্ধ','এই মুহূর্তে অ্যাডমিন প্যানেল খোলা যাবে না।');
   if(CLOUD&&!live())return hd('অ্যাডমিন লগইন','শুধু অনুমোদিত প্রশাসকের জন্য।')+card(`<div class="formgrid"><div class="field"><label>পাসওয়ার্ড</label><input id="lg_p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></div></div><p><button class="primary" onclick="login()">লগইন</button> <span class="msg" id="lg_m"></span></p>`);
   return hd('অ্যাডমিন প্যানেল','সব তথ্য এখান থেকে যোগ, সম্পাদনা ও মুছুন।')+(CLOUD?`<p style="text-align:right;margin:0 0 8px"><button class="secondary" onclick="logout()">লগআউট</button></p>${loc().length&&!localStorage.bs_moved?`<div class="warn">এই ডিভাইসে আগের ${bn(loc().length)}টি তথ্য আছে। <button class="secondary" onclick="moveLocal(this)">ড্রাইভে পাঠান</button> <span class="msg" id="mv_m"></span></div>`:''}`:`<div class="warn">⚠️ ডাটাবেজ এখনো যুক্ত করা হয়নি, তাই এখানে যোগ করা তথ্য শুধু এই ডিভাইসে থাকবে—অন্যরা দেখতে পাবে না। ব্রাউজারের ডেটা মুছলে তথ্যও মুছে যাবে।</div>`)+`<div class="tabs">${TAB.map(k=>[k,k==='info'?'🏫 পরিচিতি':(T[k]?T[k].t:G[k])]).map(([k,l])=>`<button id="tb_${k}" onclick="admTab('${k}')">${l}</button>`).join('')}</div><div id="adm"></div>`;
  }
@@ -339,7 +350,7 @@ const sendApply=()=>once(async()=>{
 async function admTab(k){AT=k;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.id==='tb_'+k));
  if(k==='info'){$('#adm').innerHTML=card(form(INFO,ST)+`<p><button class="primary" onclick="saveInfo()">সংরক্ষণ করুন</button> <span class="msg" id="ad_m"></span></p>`,'মাদরাসার পরিচিতি');return}
  $('#adm').innerHTML='<div class="placeholder">লোড হচ্ছে…</div>';if(k==='year')yman();else if(k==='attendance')aman();else if(G[k])grid(k);else if(k==='routine')rman();else manager(k)}
-const saveInfo=()=>once(async()=>{const m=$('#ad_m');try{const d={...collect(INFO),years:YRS()};m.textContent='সংরক্ষণ হচ্ছে…';await dbSave('settings',d,ST._id);await loadST();m.style.color='#08704f';m.textContent='সংরক্ষিত হয়েছে ✓'}catch(e){m.textContent=e.message}});
+const saveInfo=()=>once(async()=>{const m=$('#ad_m');try{const d={...collect(INFO),years:YRS(),off:OFF};m.textContent='সংরক্ষণ হচ্ছে…';await dbSave('settings',d,ST._id);await loadST();m.style.color='#08704f';m.textContent='সংরক্ষিত হয়েছে ✓'}catch(e){m.textContent=e.message}});
 let LAST=[],SC=-1,CL=[];
 async function manager(k,id,pre){
  const s=T[k];let a=[],cl=[],st=[],f=s.f;
@@ -478,7 +489,7 @@ const yst=y=>{const t=todayS();return y.closed?'শেষ':t<y.start?'আসন�
 const activeYear=()=>YRS().filter(y=>yst(y)==='চলমান').sort((a,b)=>a.start<b.start?1:-1)[0]||null;
 const yCmp=(a,b)=>(parseInt(en(b))||0)-(parseInt(en(a))||0);
 const examYear=d=>{d=d||{};const y=String(d.year||'').trim();if(y)return y;const m=en(String(d.date||'')).match(/^(\d{4})/)||en(String(d.name||'')).match(/(\d{4})/);return m?bn(m[1]):''};
-async function saveYears(a){const d={...ST};delete d._id;d.years=a;await dbSave('settings',d,ST._id);await loadST()}
+async function saveYears(a){const d={...ST};delete d._id;d.years=a;d.off=OFF;await dbSave('settings',d,ST._id);await loadST()}
 function yman(id){
  const ys=YRS(),e=id&&ys.find(y=>y.id===id),a=activeYear(),y0=new Date().getFullYear(),
   f=[['name','সন / শিক্ষাবর্ষের নাম (যেমন: '+bn(y0)+')'],['start','বর্ষ শুরুর তারিখ','date'],['end','বর্ষ শেষের তারিখ','date']];
@@ -708,7 +719,7 @@ function pdfDown(){const a=document.createElement('a');a.href=URL.createObjectUR
 /* অ্যাডমিন প্যানেল গোপন: উপরের লোগোতে পরপর ৫ বার টাচ করলে খোলে */
 let ADM=false,TAPS=0,TAPT=0,NAV=0;
 $('#logoTop').addEventListener('click',()=>{const t=Date.now();TAPS=t-TAPT<1500?TAPS+1:1;TAPT=t;
- if(TAPS<5)return;TAPS=0;ADM=true;admPre();if(location.hash==='#admin')go();else location.hash='admin'});
+ if(TAPS<5)return;TAPS=0;if(OFF){try{flash('🔒 অ্যাডমিন প্যানেল বন্ধ আছে',2500)}catch(e){}return}ADM=true;admPre();if(location.hash==='#admin')go();else location.hash='admin'});
 async function go(silent){
  const h=location.hash.slice(1)||'home';let pg=R[h]?h:'home';
  if(pg==='admin'&&!ADM){history.replaceState(null,'','#home');pg='home'}
@@ -746,6 +757,35 @@ document.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches(
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')bnTree(m.target);else m.addedNodes.forEach(bnTree)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 bnTree(document.body);
 $('#appv').textContent=APPV;syncUI();try{if(sessionStorage.bs_ref){sessionStorage.removeItem('bs_ref');flash('✓ রিফ্রেশ হয়েছে — সর্বশেষ সংস্করণ চালু',6000)}if(sessionStorage.bs_new){sessionStorage.removeItem('bs_new');flash('✓ নতুন সংস্করণ চালু হয়েছে',6000)}}catch(e){}
+/* ===== গোপন অন/অফ সুইচ: "অ্যাপ নির্মাতা"-য় ৭ বার টেপ করলে ছোট পাতা খোলে। অফ করলে সব ডিভাইসে শুধু অ্যাডমিন প্যানেল বন্ধ ===== */
+let OFF=false,TC=0,TT;
+function setOff(v){const was=OFF;OFF=!!v;
+ if(OFF&&!was){/* অ্যাডমিন বন্ধ: লগইন সেশন মুছে যায়, অ্যাডমিন পাতা খোলে না — অ্যাপের বাকি অংশ আগের মতোই চলে */tok='';try{ADM=false}catch(e){}try{localStorage.removeItem('bs_tok');MC={};idb('clear')}catch(e){}}
+ if(was!==OFF&&ST&&ST.name&&location.hash==='#admin')go()}
+async function checkSwitch(){
+ if(!CLOUD){setOff(localStorage.bs_off==='1');return OFF}
+ try{const d=await apiRaw('list',{types:['settings']}),s=(d.settings||[])[0],off=!!(s&&s.data&&s.data.off);localStorage.bs_off=off?'1':'';setOff(off);return off}catch(e){return null}
+}
+function credTap(){clearTimeout(TT);TC++;TT=setTimeout(()=>{TC=0},2000);if(TC>=7){TC=0;try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}devOpen()}}
+async function devOpen(){
+ $('#devw').style.display='flex';const c=$('#devc');
+ if(CLOUD&&!live()){c.innerHTML='<p class="dv-h">শুধু অ্যাডমিনের জন্য — অ্যাডমিন পাসওয়ার্ড দিন</p><div class="field"><input id="dv_p" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড" onkeydown="if(event.key===\'Enter\')devLogin()"></div><p><button class="primary" onclick="devLogin()">খুলুন</button></p><p class="msg" id="dv_m"></p>';return}
+ c.innerHTML='<p class="dv-h">অবস্থা দেখা হচ্ছে…</p>';await checkSwitch();devDraw()
+}
+async function devLogin(){const m=$('#dv_m');m.textContent='লগইন হচ্ছে…';try{tok=await api('login',{password:$('#dv_p').value});localStorage.bs_tok=tok;if(!OFF)admPre();devOpen()}catch(e){m.textContent=e.message}}
+function devDraw(){$('#devc').innerHTML=`<p class="dv-s">${OFF?'🔴 অ্যাডমিন প্যানেল বন্ধ':'🟢 অ্যাডমিন প্যানেল চালু'}</p><button class="pwr ${OFF?'off':'on'}" onclick="devToggle()" aria-label="চালু/বন্ধ">⏻</button><p class="dv-h">${OFF?'আইকনে চাপলে সব ডিভাইসে অ্যাডমিন প্যানেল আবার চালু হবে':'আইকনে চাপলে সব ডিভাইসে অ্যাডমিন প্যানেল বন্ধ হয়ে যাবে (অ্যাপের বাকি অংশ চলবে)'}</p>${CLOUD?'':'<div class="warn">ডাটাবেজ (config.js) যুক্ত নেই, তাই এটি শুধু এই ডিভাইসেই কাজ করবে।</div>'}<p class="msg" id="dv_m"></p>`}
+function devClose(){$('#devw').style.display='none';$('#devc').innerHTML='';if(OFF){tok='';localStorage.removeItem('bs_tok')}}
+function devToggle(){if(!OFF&&!confirm('অ্যাডমিন প্যানেল বন্ধ করলে কোনো ডিভাইসে পাসওয়ার্ড দিয়েও ঢোকা যাবে না (অ্যাপের বাকি অংশ চলবে)। নিশ্চিত?'))return;devSet(!OFF)}
+async function devSet(off){
+ const b=$('.pwr'),m=$('#dv_m');if(b)b.disabled=true;if(m)m.textContent='সংরক্ষণ হচ্ছে…';
+ try{
+  if(CLOUD){inval();await loadST();const d={...ST};delete d._id;d.off=off;await dbSave('settings',d,ST._id);inval();const now=await checkSwitch();if(now!==off)throw new Error('সংরক্ষণ নিশ্চিত হয়নি — আবার চেষ্টা করুন')}
+  else{localStorage.bs_off=off?'1':'';setOff(off)}
+  if(off&&CLOUD){devOpen();const m2=$('#dv_m');if(m2)m2.textContent='✓ অ্যাডমিন প্যানেল বন্ধ করা হয়েছে'}else devDraw()
+ }catch(e){devDraw();const mm=$('#dv_m');if(mm)mm.textContent=e.message;if(CLOUD&&!live())setTimeout(devOpen,900)}
+}
+setOff(localStorage.bs_off==='1');checkSwitch();
+addEventListener('online',checkSwitch);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSwitch()});setInterval(()=>{if(!document.hidden)checkSwitch()},120000);
 loadST().then(()=>go());
 if(live())admPre();
 addEventListener('online',()=>{syncUI();PUBT.forEach(t=>bgFetch(t))});
