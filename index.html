@@ -77,6 +77,13 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .qb{margin-top:6px;font-size:15px;line-height:1.8}.qnav{display:flex;justify-content:space-between;gap:8px;margin:6px 0 10px}.qtop{margin-bottom:8px}
 #splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#04261f,#0b5a45);transition:opacity .5s}#splash.out{opacity:0;pointer-events:none}
 #splash .sp{width:min(88vw,420px);text-align:center;color:#fff;animation:spin .6s ease}#splash img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px;border:3px solid #e3b95b;box-shadow:0 14px 40px rgba(0,0,0,.45)}#splash h1{font-size:24px;margin:18px 0 4px;font-weight:700}#splash p{margin:0;opacity:.75;font-size:13px}@keyframes spin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+
+.qpg{--pg:hsl(150,45%,96%);background:linear-gradient(180deg,hsla(150,55%,70%,.16),hsla(45,80%,70%,.12));border-radius:22px;padding:10px 10px 4px;margin:0 -4px}
+.qtabs{display:flex;gap:8px;margin:0 0 12px}.qtabs button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px;font-size:14px;color:var(--ink)}.qtabs button.on{background:linear-gradient(135deg,var(--g2),var(--g3));color:#fff;border-color:transparent}
+.qlast{display:flex;justify-content:space-between;align-items:center;gap:10px;background:hsla(45,85%,70%,.22)}
+.qs{background:hsla(var(--h,150),65%,62%,.17)!important;border-color:hsla(var(--h,150),55%,55%,.35)!important}
+.qay{background:hsla(var(--h,150),60%,65%,.08)}.qay.on{background:rgba(227,185,91,.28)!important}.qsh{text-align:center;font-weight:700;color:var(--acc);margin:14px 0 4px;padding:6px;border-radius:12px;background:hsla(45,85%,70%,.22)}
+.qs.hb{padding-left:12px}.qs.hb .hi{font-size:22px}.hg{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(56,180,120,.2);margin-right:6px}
 .fbar{display:flex;align-items:center;gap:10px;margin:0 0 12px}.fbar b{font-size:16px}
 .fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:620px){.fgrid{grid-template-columns:repeat(3,1fr)}}@media(min-width:900px){.fgrid{grid-template-columns:repeat(4,1fr)}}
 .fcard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:16px 8px;border:1px solid var(--line);background:var(--card);border-radius:16px;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.05);transition:transform .12s}.fcard:active{transform:scale(.96)}
@@ -183,7 +190,7 @@ function syncTap(){
 }
 addEventListener('offline',syncUI);
 /* ===== রিফ্রেশ: পুরনো ক্যাশ ও সার্ভিস ওয়ার্কার সরিয়ে নতুন সংস্করণ আনে। লগইন, থিম ও ডাটাবেজের তথ্য মোছে না ===== */
-const APPV='2026-12-01.1';let HR=false;
+const APPV='2026-12-01.2';let HR=false;
 async function hardRefresh(){
  if(HR)return;
  if(!navigator.onLine){flash('📴 ইন্টারনেট নেই — রিফ্রেশ হয়নি',3500);return}
@@ -309,7 +316,7 @@ const T={
  admission:{t:'📝 ভর্তি আবেদন',view:1,f:[['name','শিক্ষার্থীর নাম'],['father','পিতার নাম'],['mother','মাতার নাম'],['dob','জন্ম তারিখ','date'],['cls','আবেদনকৃত জামাত'],['phone','মোবাইল নম্বর'],['address','ঠিকানা','area'],['photo','ছবি','img']],lbl:d=>`<b>${esc(d.name)}</b> · ${esc(d.cls)} · ${esc(d.phone)}<br><small>পিতা: ${esc(d.father)} · মাতা: ${esc(d.mother)} · জন্ম: ${esc(d.dob)}<br>${esc(d.address)}</small>`}
 };
 const TAB=['info','year','class','student','attendance','exam','examfee','result','salary','acct','usage','notice','teacher','routine','admission'],G={acct:'💼 হিসাব',usage:'📱 ব্যবহার',year:'📅 শিক্ষাবর্ষ',attendance:'✅ হাজিরা',examfee:'💰 পরীক্ষার ফি',result:'📊 ফলাফল',salary:'💳 বেতন'};
-const P=[['home','হোম','⌂'],['quran','আল-কুরআন','📖'],['about','মাদরাসা পরিচিতি','🏫'],['notice','নোটিশ ও ঘোষণা','📢'],['student','ছাত্র-ছাত্রী','🎓'],['attendance','ছাত্র হাজিরা','✅'],['teacher','শিক্ষকবৃন্দ','👳'],['routine','ক্লাস রুটিন','📅'],['result','পরীক্ষার ফলাফল','📊'],['apply','অনলাইন ভর্তি আবেদন','📝'],['admin','অ্যাডমিন প্যানেল','🛡️']];
+const P=[['home','হোম','⌂'],['quran','আল-কুরআন','📖'],['hadith','হাদিস','📚'],['about','মাদরাসা পরিচিতি','🏫'],['notice','নোটিশ ও ঘোষণা','📢'],['student','ছাত্র-ছাত্রী','🎓'],['attendance','ছাত্র হাজিরা','✅'],['teacher','শিক্ষকবৃন্দ','👳'],['routine','ক্লাস রুটিন','📅'],['result','পরীক্ষার ফলাফল','📊'],['apply','অনলাইন ভর্তি আবেদন','📝'],['admin','অ্যাডমিন প্যানেল','🛡️']];
 const hd=(t,s='')=>`<h1 class="page-title">${t}</h1><p class="page-sub">${s}</p>`,card=(h,t)=>`<div class="content-card">${t?`<h3>${t}</h3>`:''}${h}</div>`,none='<div class="placeholder">এখনো কোনো তথ্য যোগ করা হয়নি।</div>';
 const logo=()=>esc(ST.logo||'logo.jpg');
 const nrow=x=>`<div class="notice"><div class="ni">📌</div><div><strong>${esc(x.data.title)}</strong><small>${esc(x.data.date)}</small><p style="font-size:13px;margin:4px 0 0;white-space:pre-line">${esc(x.data.body)}</p></div></div>`;
@@ -325,7 +332,7 @@ const R={
   const[n,t,c,s]=await Promise.all([dbList('notice'),dbList('teacher',1),dbList('class',1),dbList('student')]),dp=ST.departments.split(',').filter(x=>x.trim()).length;
   return `<div class="welcome"><div class="eyebrow">আসসালামু আলাইকুম ওয়া রাহমাতুল্লাহ</div><h1>${esc(ST.name)}</h1><p>${esc(ST.mission)}</p><div class="date">${new Intl.DateTimeFormat('bn-BD',{dateStyle:'full'}).format(new Date())}</div>${activeYear()?`<div class="date" style="margin-left:8px">📅 শিক্ষাবর্ষ ${esc(activeYear().name)}</div>`:''}</div>
   <div class="content-card about-card" style="margin-top:15px"><img class="about-logo" src="${logo()}" alt=""><div><h3 style="margin:0 0 5px">${esc(ST.name)}</h3><p style="font-size:12px;color:#718078;margin:0">প্রতিষ্ঠিত: ${esc(ST.established)}</p><p style="font-size:12px;color:#718078;margin:4px 0 0">${esc(ST.address)}</p><a href="#about" style="font-size:12px;color:var(--green);font-weight:600;text-decoration:none">বিস্তারিত পরিচিতি →</a></div></div>
-  <div class="content-card qhome"><div class="qhi">📖</div><div style="flex:1"><h3 style="margin:0 0 4px">আল-কুরআন</h3><p style="font-size:12px;margin:0 0 8px;opacity:.75">আরবি, মুহিউদ্দীন খানের বাংলা তরজমা ও কারীদের তেলাওয়াত</p><button class="primary" onclick="location.hash='quran'">কুরআন পড়ুন ও শুনুন</button>${+qlsGet('bs_ql',0)?` <button class="secondary" onclick="try{sessionStorage.bs_qopen=${+qlsGet('bs_ql',0)}}catch(e){};location.hash='quran'">▶ সূরা ${QN[+qlsGet('bs_ql',0)-1]}</button>`:''}</div></div>
+  
   <div class="stats">${[['🎓',s.length?bn(s.length):(ST.students?bn(ST.students):'—'),'শিক্ষার্থী'],['👳',bn(t.length),'শিক্ষক'],['🏫',bn(c.length||dp),'জামাত'],['📢',bn(n.length),'নোটিশ']].map(s=>`<div class="stat"><div class="sicon">${s[0]}</div><strong>${esc(s[1])}</strong><small>${s[2]}</small></div>`).join('')}</div>
   <div class="section-head"><h2>এক নজরে সেবাসমূহ</h2></div><div class="services">${P.slice(1,-1).map(p=>`<div class="service" onclick="location.hash='${p[0]}'"><div class="big">${p[2]}</div><strong>${p[1]}</strong></div>`).join('')}</div>
   <div class="panel" style="margin-top:17px"><h3>🎓 ছাত্র-ছাত্রী (জামাত অনুযায়ী)</h3>${c.length?c.map((x,i)=>`<span class="tag chip" style="cursor:pointer;padding:9px 15px;font-size:13px" onclick="SC=${i};location.hash='student'">${esc(x.data.name)} · ${bn(s.filter(z=>z.data.cls===x.data.name).length)} জন</span>`).join('')+`<span class="tag chip" style="cursor:pointer;padding:9px 15px;font-size:13px;background:var(--acc);color:var(--card)" onclick="SC=-1;location.hash='student'">সব দেখুন →</span>`:none}</div><div class="panel"><h3>📢 সর্বশেষ নোটিশ</h3>${n.slice(0,3).map(nrow).join('')||none}</div>`;
@@ -772,7 +779,7 @@ async function go(silent){
  if(pg!=='admin')ADM=false;
  document.querySelectorAll('.nav,.bi').forEach(n=>n.classList.toggle('active',n.dataset.p===pg));
  $('#sidebar').classList.remove('open');const keep=silent?document.querySelector('.tabs button.on')?.id:null;if(!silent)$('#view').innerHTML='<div class="placeholder">লোড হচ্ছে…</div>';
- if(pg!=='quran')qStop();if(pg==='quran'&&silent&&QST.n)return;
+ if(pg!=='quran')qStop();if(pg==='hadith'&&silent&&HST.on)return;if(pg==='quran'&&silent&&(QST.n||QST.j))return;
  const my=++NAV;try{const html=await R[pg]();if(my!==NAV)return;$('#view').innerHTML=html}catch(e){if(my!==NAV)return;$('#view').innerHTML=card('তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।')}
  if(pg==='admin'&&(!CLOUD||live()))admTab(AT);
  if(pg==='student'){fc(keep?(keep==='fc_all'?-1:+keep.slice(3)):SC);SC=-1}
@@ -972,57 +979,109 @@ const fnPaySave=id=>once(async()=>{
 const QN=['আল-ফাতিহা','আল-বাকারা','আলে ইমরান','আন-নিসা','আল-মায়িদা','আল-আনআম','আল-আরাফ','আল-আনফাল','আত-তাওবা','ইউনুস','হুদ','ইউসুফ','আর-রাদ','ইবরাহীম','আল-হিজর','আন-নাহল','বনী ইসরাঈল','আল-কাহফ','মারইয়াম','ত্বা-হা','আল-আম্বিয়া','আল-হাজ্জ','আল-মু’মিনূন','আন-নূর','আল-ফুরকান','আশ-শুআরা','আন-নামল','আল-কাসাস','আল-আনকাবূত','আর-রূম','লুকমান','আস-সাজদা','আল-আহযাব','সাবা','ফাতির','ইয়াসীন','আস-সাফফাত','সোয়াদ','আয-যুমার','গাফির','হা-মীম সাজদা','আশ-শূরা','আয-যুখরুফ','আদ-দুখান','আল-জাসিয়া','আল-আহকাফ','মুহাম্মদ','আল-ফাতহ','আল-হুজুরাত','ক্বাফ','আয-যারিয়াত','আত-তূর','আন-নাজম','আল-কামার','আর-রহমান','আল-ওয়াকিয়া','আল-হাদীদ','আল-মুজাদালা','আল-হাশর','আল-মুমতাহিনা','আস-সাফ','আল-জুমুআ','আল-মুনাফিকূন','আত-তাগাবুন','আত-তালাক','আত-তাহরীম','আল-মুলক','আল-কলম','আল-হাক্কাহ','আল-মাআরিজ','নূহ','আল-জিন','আল-মুযযাম্মিল','আল-মুদ্দাসসির','আল-কিয়ামাহ','আদ-দাহর','আল-মুরসালাত','আন-নাবা','আন-নাযিআত','আবাসা','আত-তাকবীর','আল-ইনফিতার','আল-মুতাফফিফীন','আল-ইনশিকাক','আল-বুরূজ','আত-তারিক','আল-আ’লা','আল-গাশিয়া','আল-ফাজর','আল-বালাদ','আশ-শামস','আল-লাইল','আদ-দুহা','আলাম নাশরাহ','আত-তীন','আল-আলাক','আল-কদর','আল-বাইয়্যিনাহ','আয-যিলযাল','আল-আদিয়াত','আল-কারিআ','আত-তাকাসুর','আল-আসর','আল-হুমাযাহ','আল-ফীল','কুরাইশ','আল-মাঊন','আল-কাওসার','আল-কাফিরূন','আন-নাসর','আল-মাসাদ','আল-ইখলাস','আল-ফালাক','আন-নাস'],
  QC=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6],
  QR=[['Alafasy_128kbps','মিশারি রাশিদ আল-আফাসি'],['Abdurrahmaan_As-Sudais_192kbps','আব্দুর রহমান আস-সুদাইস'],['Saood_ash-Shuraym_128kbps','সউদ আশ-শুরাইম'],['Abdul_Basit_Murattal_192kbps','আব্দুল বাসিত আব্দুস সামাদ'],['Husary_128kbps','মাহমুদ খলীল আল-হুসারী'],['Minshawy_Murattal_128kbps','মুহাম্মদ সিদ্দীক আল-মিনশাভি'],['Maher_AlMuAiqly_128kbps','মাহের আল-মুআইকিলি'],['Abu_Bakr_Ash-Shaatree_128kbps','আবু বকর আশ-শাতিরি'],['Hudhaify_128kbps','আলী আল-হুযাইফি']];
-let QST={n:0,ay:[],cur:-1,seq:false},QA=null;
+
+const QJ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]],
+ QJN=['আলিফ লাম মীম','সাইয়াক্বূল','তিলকার রুসুল','লান তানালূ','ওয়াল মুহসানাত','লা ইউহিব্বুল্লাহ','ওয়া ইযা সামিঊ','ওয়া লাও আন্নানা','ক্বালাল মালাউ','ওয়া’লামূ','ইয়া’তাযিরূন','ওয়া মা মিন দাব্বাহ','ওয়া মা উবাররিউ','রুবামা','সুবহানাল্লাযী','ক্বাল আলাম','ইক্বতারাবা','ক্বাদ আফলাহা','ওয়া ক্বালাল্লাযীনা','আমান খালাক্বা','উতলু মা ঊহিয়া','ওয়া মান ইয়াক্বনুত','ওয়া মা লিয়া','ফামান আযলামু','ইলাইহি ইউরাদ্দু','হা-মীম','ক্বালা ফামা খাতবুকুম','ক্বাদ সামিআল্লাহ','তাবারাকাল্লাযী','আম্মা'];
+const qParts=j=>{const s=QJ[j-1];let e=j<30?(QJ[j][1]===1?[QJ[j][0]-1,QC[QJ[j][0]-2]]:[QJ[j][0],QJ[j][1]-1]):[114,6],p=[];for(let n=s[0];n<=e[0];n++)p.push([n,n===s[0]?s[1]:1,n===e[0]?e[1]:QC[n-1]]);return p};
+let QST={n:0,j:0,ay:[],cur:-1,seq:false},QA=null,QMEM={};
 const qlsGet=(k,d)=>{try{return localStorage[k]||d}catch(e){return d}},qlsSet=(k,v)=>{try{localStorage[k]=v}catch(e){}};
-const q3=n=>String(n).padStart(3,'0'),qNum=i=>`<span class="qn">${bn(i)}</span>`;
+const q3=n=>String(n).padStart(3,'0'),qNum=i=>`<span class="qn">${bn(i)}</span>`,qHue=i=>`style="--h:${(i*37)%360}"`;
 async function qFetch(url){
  let c=null;try{c=await caches.open('bs-quran')}catch(e){}
  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw 0;if(c)c.put(url,r.clone()).catch(()=>{});return await r.json()}finally{clearTimeout(tm)}}
  catch(e){if(c){const h=await c.match(url);if(h)return h.json()}throw new Error('x')}
 }
-async function qLoad(n){
+async function qLoadSura(n){
+ if(QMEM[n])return QMEM[n];
  const ar=qFetch(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`).then(j=>j.data.ayahs.map(a=>a.text)).catch(()=>null);
  const bnT=qFetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/ben-muhiuddinkhan/${n}.json`).then(j=>j.chapter.map(a=>a.text))
   .catch(()=>qFetch(`https://api.alquran.cloud/v1/surah/${n}/bn.bengali`).then(j=>j.data.ayahs.map(a=>a.text))).catch(()=>null);
  const [a,b]=await Promise.all([ar,bnT]);if(!a&&!b)throw new Error('x');
- const c=QC[n-1],out=[];
- for(let i=0;i<c;i++){let t=a?a[i]:'';if(i===0&&t&&n!==1&&n!==9){const w=t.split(' ');if(w.length>4&&/^بِسْمِ/.test(t))t=w.slice(4).join(' ')}out.push({a:t,b:b?b[i]:''})}
- return out}
-const qUrl=(n,i)=>`https://everyayah.com/data/${qlsGet('bs_qari',QR[0][0])}/${q3(n)}${q3(i+1)}.mp3`;
+ const out=[];
+ for(let i=0;i<QC[n-1];i++){let t=a?a[i]:'';if(i===0&&t&&n!==1&&n!==9){const w=t.split(' ');if(w.length>4&&/^بِسْمِ/.test(t))t=w.slice(4).join(' ')}out.push({a:t,b:b?b[i]:''})}
+ return QMEM[n]=out}
+const qG=n=>QC.slice(0,n-1).reduce((s,x)=>s+x,0)+1,qUrl=it=>`https://everyayah.com/data/${qlsGet('bs_qari',QR[0][0])}/${q3(it.n)}${q3(it.i+1)}.mp3`;
 function qStop(){if(QA){try{QA.pause()}catch(e){}QA=null}QST.cur=-1;QST.seq=false;qMark()}
-function qMark(){document.querySelectorAll('.qay').forEach(e=>{const on=+e.dataset.i===QST.cur;e.classList.toggle('on',on);const b=e.querySelector('.qp');if(b)b.textContent=on?'⏸':'▶'});const m=$('#qall');if(m)m.textContent=QST.seq&&QST.cur>=0?'⏸ থামান':'▶ সম্পূর্ণ সূরা শুনুন'}
+function qMark(){document.querySelectorAll('.qay').forEach(e=>{const on=+e.dataset.i===QST.cur;e.classList.toggle('on',on);const b=e.querySelector('.qp');if(b)b.textContent=on?'⏸':'▶'});const m=$('#qall');if(m)m.textContent=QST.seq&&QST.cur>=0?'⏸ থামান':'▶ সম্পূর্ণ শুনুন'}
 function qPlay(i,seq){
  if(i>=QST.ay.length){qStop();return}
  if(QA&&QST.cur===i&&!QA.paused){QA.pause();QST.seq=false;qMark();return}
  if(QA){try{QA.pause()}catch(e){}}
- QST.cur=i;QST.seq=!!seq;const a=QA=new Audio(qUrl(QST.n,i));let tried=0;
+ const it=QST.ay[i];QST.cur=i;QST.seq=!!seq;const a=QA=new Audio(qUrl(it));let tried=0;
  a.onended=()=>{if(QA!==a)return;if(QST.seq)qPlay(i+1,true);else qStop()};
- a.onerror=()=>{if(QA!==a)return;if(!tried&&/Alafasy/.test(qUrl(QST.n,i))){tried=1;a.src=`https://cdn.islamic.network/quran/audio/128/ar.alafasy/${QST.g+i}.mp3`;a.play().catch(()=>{})}else{qStop();$('#qm')&&($('#qm').textContent='তেলাওয়াত চালানো যায়নি — ইন্টারনেট পরীক্ষা করুন।')}};
+ a.onerror=()=>{if(QA!==a)return;if(!tried&&/Alafasy/.test(a.src)){tried=1;a.src=`https://cdn.islamic.network/quran/audio/128/ar.alafasy/${qG(it.n)+it.i}.mp3`;a.play().catch(()=>{})}else{qStop();$('#qm')&&($('#qm').textContent='তেলাওয়াত চালানো যায়নি — ইন্টারনেট পরীক্ষা করুন।')}};
  a.play().catch(()=>{});qMark();
  const e=document.querySelector(`.qay[data-i="${i}"]`);if(e&&seq)e.scrollIntoView({block:'center',behavior:'smooth'})}
 function qAll(){if(QST.seq&&QA&&!QA.paused){QA.pause();QST.seq=false;qMark();return}if(QA&&QST.cur>=0&&QA.paused&&!QST.seq){QST.seq=true;QA.play().catch(()=>{});qMark();return}qPlay(Math.max(0,QST.cur),true)}
 function qSetQari(v){qlsSet('bs_qari',v);const was=QST.cur,seq=QST.seq;if(QA){const p=!QA.paused;qStop();if(p&&was>=0)qPlay(was,seq)}}
 function qSize(d){const s=Math.min(46,Math.max(22,(+qlsGet('bs_qs',30))+d));qlsSet('bs_qs',s);$('#qwrap')&&$('#qwrap').style.setProperty('--qs',s+'px')}
-async function qOpen(n){
- n=+n;if(!(n>=1&&n<=114))return;qStop();QST={n,ay:[],cur:-1,seq:false,g:QC.slice(0,n-1).reduce((s,x)=>s+x,0)+1};qlsSet('bs_ql',n);
- const v=$('#view');v.innerHTML=hd(QN[n-1],'লোড হচ্ছে…');scrollTo({top:0});
- try{QST.ay=await qLoad(n)}catch(e){if(QST.n!==n)return;v.innerHTML=hd(QN[n-1])+card(`ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন। (একবার খুললে সূরাটি অফলাইনেও পড়া যাবে।)<p><button class="primary" onclick="qOpen(${n})">আবার চেষ্টা করুন</button> <button class="secondary" onclick="qList()">← সূরা তালিকা</button></p>`);return}
- if(QST.n!==n)return;const cur=qlsGet('bs_qari',QR[0][0]);
- v.innerHTML=`<div id="qwrap" style="--qs:${qlsGet('bs_qs',30)}px"><div class="qtop"><button class="secondary" onclick="qList()">← সূরা তালিকা</button></div>
- <div class="qhead"><div class="qh1">সূরা ${QN[n-1]}</div><div class="qh2">${bn(n)} নম্বর সূরা · আয়াত ${bn(QC[n-1])}টি</div></div>
+function qView(title,sub,items,prev,next,single){
+ const cur=qlsGet('bs_qari',QR[0][0]);let last=-1;
+ $('#view').innerHTML=`<div id="qwrap" class="qpg" style="--qs:${qlsGet('bs_qs',30)}px"><div class="qtop"><button class="secondary" onclick="qList()">← তালিকা</button></div>
+ <div class="qhead"><div class="qh1">${title}</div><div class="qh2">${sub}</div></div>
  <div class="content-card qctl"><label>কারী</label><select onchange="qSetQari(this.value)">${QR.map(r=>`<option value="${r[0]}" ${r[0]===cur?'selected':''}>${r[1]}</option>`).join('')}</select>
- <div class="qrow"><button class="primary" id="qall" onclick="qAll()">▶ সম্পূর্ণ সূরা শুনুন</button><span><button class="secondary" onclick="qSize(-3)">অ−</button> <button class="secondary" onclick="qSize(3)">অ+</button></span></div><div class="msg" id="qm"></div></div>
- ${n!==1&&n!==9?'<div class="qbis qa">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':''}
- <div class="content-card qlist">${QST.ay.map((x,i)=>`<div class="qay" data-i="${i}">${qNum(i+1)}<button class="qp" onclick="qPlay(${i})" title="শুনুন">▶</button>${x.a?`<div class="qa" dir="rtl" lang="ar">${x.a}</div>`:''}${x.b?`<div class="qb">${esc(x.b)}</div>`:''}</div>`).join('')}</div>
- <div class="qnav">${n>1?`<button class="secondary" onclick="qOpen(${n-1})">← ${QN[n-2]}</button>`:'<span></span>'}${n<114?`<button class="secondary" onclick="qOpen(${n+1})">${QN[n]} →</button>`:''}</div>
- <p class="page-sub" style="font-size:11px">বাংলা তরজমা: মুহিউদ্দীন খান। আরবি ও তেলাওয়াত অনলাইন উৎস থেকে আসে।</p></div>`}
-function qList(f){
- qStop();QST.n=0;const v=$('#view'),last=+qlsGet('bs_ql',0);
- v.innerHTML=hd('📖 আল-কুরআন','আরবি, মুহিউদ্দীন খানের বাংলা তরজমা ও কারীদের তেলাওয়াত')+(last?`<div class="content-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>সর্বশেষ পড়া: <b>সূরা ${QN[last-1]}</b></span><button class="primary" onclick="qOpen(${last})">চালিয়ে যান</button></div>`:'')+
- `<div class="content-card"><input id="qs" placeholder="সূরার নাম বা নম্বর খুঁজুন…" oninput="qFilter(this.value)" style="width:100%"><div id="ql" class="qgrid">${qRows('')}</div></div>`}
-const qRows=f=>{f=en(f||'').trim();return QN.map((n,i)=>[n,i+1]).filter(([n,i])=>!f||n.includes(f)||String(i)===f).map(([n,i])=>`<button class="qs" onclick="qOpen(${i})">${qNum(i)}<b>${n}</b><small>${bn(QC[i-1])} আয়াত</small></button>`).join('')||'<div class="placeholder">পাওয়া যায়নি</div>'};
+ <div class="qrow"><button class="primary" id="qall" onclick="qAll()">▶ সম্পূর্ণ শুনুন</button><span><button class="secondary" onclick="qSize(-3)">অ−</button> <button class="secondary" onclick="qSize(3)">অ+</button></span></div><div class="msg" id="qm"></div></div>
+ <div class="content-card qlist">${items.map((x,k)=>{let h='';if(x.n!==last){last=x.n;if(!single)h+=`<div class="qsh">সূরা ${QN[x.n-1]}</div>`;if(x.i===0&&x.n!==1&&x.n!==9)h+='<div class="qbis qa">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>'}
+  return h+`<div class="qay" data-i="${k}" ${qHue(x.n+x.i)}>${qNum(x.i+1)}<button class="qp" onclick="qPlay(${k})" title="শুনুন">▶</button>${x.a?`<div class="qa" dir="rtl" lang="ar">${x.a}</div>`:''}${x.b?`<div class="qb">${esc(x.b)}</div>`:''}</div>`}).join('')}</div>
+ <div class="qnav">${prev||'<span></span>'}${next||''}</div>
+ <p class="page-sub" style="font-size:11px">বাংলা তরজমা: মুহিউদ্দীন খান। আরবি ও তেলাওয়াত অনলাইন উৎস থেকে আসে।</p></div>`;
+ QST.ay=items;scrollTo({top:0})}
+async function qOpen(n){
+ n=+n;if(!(n>=1&&n<=114))return;qStop();QST={n,j:0,ay:[],cur:-1,seq:false};qlsSet('bs_ql','s'+n);
+ $('#view').innerHTML=hd('সূরা '+QN[n-1],'লোড হচ্ছে…');scrollTo({top:0});
+ let d;try{d=await qLoadSura(n)}catch(e){if(QST.n!==n)return;$('#view').innerHTML=hd('সূরা '+QN[n-1])+card(`ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন। (একবার খুললে সূরাটি অফলাইনেও পড়া যাবে।)<p><button class="primary" onclick="qOpen(${n})">আবার চেষ্টা করুন</button> <button class="secondary" onclick="qList()">← তালিকা</button></p>`);return}
+ if(QST.n!==n)return;
+ qView('সূরা '+QN[n-1],`${bn(n)} নম্বর সূরা · আয়াত ${bn(QC[n-1])}টি`,d.map((x,i)=>({n,i,...x})),n>1?`<button class="secondary" onclick="qOpen(${n-1})">← ${QN[n-2]}</button>`:'',n<114?`<button class="secondary" onclick="qOpen(${n+1})">${QN[n]} →</button>`:'',true);QST.n=n}
+async function qOpenJuz(j){
+ j=+j;if(!(j>=1&&j<=30))return;qStop();QST={n:0,j,ay:[],cur:-1,seq:false};qlsSet('bs_ql','j'+j);
+ const parts=qParts(j),T='পারা '+bn(j)+' — '+QJN[j-1];$('#view').innerHTML=hd(T,'লোড হচ্ছে…');scrollTo({top:0});
+ try{const res=[];for(let k=0;k<parts.length;k+=4){const g=await Promise.all(parts.slice(k,k+4).map(p=>qLoadSura(p[0])));res.push(...g);if(QST.j!==j)return;$('#view .page-sub').textContent=`লোড হচ্ছে… ${bn(Math.min(res.length,parts.length))}/${bn(parts.length)}`}
+  if(QST.j!==j)return;const items=[];parts.forEach((p,k)=>{for(let i=p[1]-1;i<p[2];i++)items.push({n:p[0],i,...res[k][i]})});
+  qView(T,`সূরা ${QN[parts[0][0]-1]}${parts.length>1?' থেকে সূরা '+QN[parts.at(-1)[0]-1]:''} · আয়াত ${bn(items.length)}টি`,items,j>1?`<button class="secondary" onclick="qOpenJuz(${j-1})">← পারা ${bn(j-1)}</button>`:'',j<30?`<button class="secondary" onclick="qOpenJuz(${j+1})">পারা ${bn(j+1)} →</button>`:'',false);QST.j=j
+ }catch(e){if(QST.j!==j)return;$('#view').innerHTML=hd(T)+card(`ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।<p><button class="primary" onclick="qOpenJuz(${j})">আবার চেষ্টা করুন</button> <button class="secondary" onclick="qList()">← তালিকা</button></p>`)}}
+const qRows=f=>{f=en(f||'').trim();return QN.map((n,i)=>[n,i+1]).filter(([n,i])=>!f||n.includes(f)||String(i)===f).map(([n,i])=>`<button class="qs" ${qHue(i)} onclick="qOpen(${i})">${qNum(i)}<b>${n}</b><small>${bn(QC[i-1])} আয়াত</small></button>`).join('')||'<div class="placeholder">পাওয়া যায়নি</div>'};
+const qJRows=()=>QJN.map((n,k)=>{const p=qParts(k+1);return `<button class="qs" ${qHue(k+3)} onclick="qOpenJuz(${k+1})">${qNum(k+1)}<b>পারা ${bn(k+1)} — ${n}</b><small>সূরা ${QN[p[0][0]-1]}${p.length>1?' থেকে '+QN[p.at(-1)[0]-1]:''}</small></button>`}).join('');
 function qFilter(v){$('#ql').innerHTML=qRows(v)}
-R.quran=async()=>{setTimeout(()=>{const n=+(sessionStorage.bs_qopen||0);try{delete sessionStorage.bs_qopen}catch(e){}n?qOpen(n):qList()},0);return '<div class="placeholder">লোড হচ্ছে…</div>'};
+function qTab(t){qlsSet('bs_qt',t);qList()}
+function qList(){
+ qStop();QST.n=0;QST.j=0;const t=qlsGet('bs_qt','s'),last=qlsGet('bs_ql','');
+ const lt=last?(last[0]==='j'?'পারা '+bn(last.slice(1))+' — '+QJN[+last.slice(1)-1]:'সূরা '+QN[+last.slice(1)-1]):'';
+ $('#view').innerHTML=`<div class="qpg">`+hd('📖 আল-কুরআন','আরবি, মুহিউদ্দীন খানের বাংলা তরজমা ও কারীদের তেলাওয়াত')+(last?`<div class="content-card qlast"><span>সর্বশেষ পড়া: <b>${lt}</b></span><button class="primary" onclick="${last[0]==='j'?'qOpenJuz':'qOpen'}(${last.slice(1)})">চালিয়ে যান</button></div>`:'')+
+ `<div class="qtabs"><button class="${t==='s'?'on':''}" onclick="qTab('s')">সূরা অনুযায়ী</button><button class="${t==='j'?'on':''}" onclick="qTab('j')">পারা অনুযায়ী</button></div>`+
+ (t==='s'?`<div class="content-card"><input id="qs" placeholder="সূরার নাম বা নম্বর খুঁজুন…" oninput="qFilter(this.value)" style="width:100%"><div id="ql" class="qgrid">${qRows('')}</div></div>`:`<div class="content-card"><div class="qgrid">${qJRows()}</div></div>`)+`</div>`}
+R.quran=async()=>{setTimeout(qList,0);return '<div class="placeholder">লোড হচ্ছে…</div>'};
+
+/* ===== হাদিসের কিতাব (বাংলা তরজমা ও আরবি) ===== */
+const HB=[['bukhari','সহীহ বুখারী','صحيح البخاري',97],['muslim','সহীহ মুসলিম','صحيح مسلم',56],['abudawud','সুনানে আবু দাউদ','سنن أبي داود',43],['tirmidhi','জামে আত-তিরমিযী','جامع الترمذي',49],['nasai','সুনানে নাসায়ী','سنن النسائي',51],['ibnmajah','সুনানে ইবনে মাজাহ','سنن ابن ماجه',37]],
+ HG={Sahih:'সহীহ',Hasan:'হাসান',"Da'if":'যঈফ',Daif:'যঈফ',"Sahih Hasan":'সহীহ হাসান'};
+let HST={on:0,b:'',k:0,all:[],shown:0};
+const hUrl=(l,id,k)=>`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${l}-${id}/sections/${k}.json`,hLink=(f,a)=>`${f}(${a.map(x=>typeof x==='string'?`'${x}'`:x).join(',')})`;
+function hList(){HST={on:0,b:'',k:0,all:[],shown:0};const last=qlsGet('bs_hl','');
+ $('#view').innerHTML=`<div class="qpg hdp">`+hd('📚 হাদিস','হাদিসের কিতাব — আরবি ও বাংলা তরজমাসহ')+(last?`<div class="content-card qlast"><span>সর্বশেষ পড়া: <b>${esc(last.split('|')[2]||'')}</b></span><button class="primary" onclick="hBook('${last.split('|')[0]}',${+last.split('|')[1]||1})">চালিয়ে যান</button></div>`:'')+
+ `<div class="qgrid">${HB.map((b,i)=>`<button class="qs hb" ${qHue(i*2+1)} onclick="hBooks('${b[0]}')"><span class="hi">📚</span><b>${b[1]}</b><small>${b[2]}</small></button>`).join('')}</div></div>`}
+async function hBooks(id){
+ const b=HB.find(x=>x[0]===id);HST={on:1,b:id,k:0,all:[],shown:0};
+ $('#view').innerHTML=`<div class="qpg hdp"><div class="qtop"><button class="secondary" onclick="hList()">← সব কিতাব</button></div><div class="qhead"><div class="qh1">${b[1]}</div><div class="qh2">${b[2]} · অধ্যায় বেছে নিন</div></div><div class="content-card"><div class="qgrid" id="hbk">${Array.from({length:b[3]},(_,i)=>`<button class="qs" ${qHue(i+5)} onclick="hBook('${id}',${i+1})">${qNum(i+1)}<b>অধ্যায় ${bn(i+1)}</b><small id="hn${i+1}"></small></button>`).join('')}</div></div></div>`;scrollTo({top:0});
+ try{const j=await qFetch(hUrl('ben',id,1)),s=j.metadata&&j.metadata.section;if(s&&HST.b===id&&Object.keys(s).length>1)Object.keys(s).forEach(k=>{const e=document.getElementById('hn'+k);if(e)e.textContent=s[k]})}catch(e){}}
+async function hBook(id,k){
+ const b=HB.find(x=>x[0]===id);HST={on:1,b:id,k,all:[],shown:0};
+ $('#view').innerHTML=hd(b[1]+' — অধ্যায় '+bn(k),'লোড হচ্ছে…');scrollTo({top:0});
+ let bnJ,arJ=null;
+ try{[bnJ,arJ]=await Promise.all([qFetch(hUrl('ben',id,k)),qFetch(hUrl('ara',id,k)).catch(()=>null)])}catch(e){if(HST.k!==k)return;$('#view').innerHTML=hd(b[1]+' — অধ্যায় '+bn(k))+card(`লোড করা যায়নি — ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।<p><button class="primary" onclick="hBook('${id}',${k})">আবার চেষ্টা করুন</button> <button class="secondary" onclick="hBooks('${id}')">← অধ্যায়</button></p>`);return}
+ if(HST.k!==k||HST.b!==id)return;
+ const am={};(arJ&&arJ.hadiths||[]).forEach(h=>am[h.hadithnumber]=h.text);
+ const nm=bnJ.metadata&&bnJ.metadata.section&&bnJ.metadata.section[k]||'';
+ HST.all=(bnJ.hadiths||[]).filter(h=>h.text).map(h=>({n:h.hadithnumber,t:h.text,a:am[h.hadithnumber]||'',g:(h.grades||[])[0]}));HST.nm=nm;HST.shown=0;
+ qlsSet('bs_hl',`${id}|${k}|${b[1]} — অধ্যায় ${bn(k)}`);
+ $('#view').innerHTML=`<div id="qwrap" class="qpg hdp" style="--qs:${qlsGet('bs_qs',30)}px"><div class="qtop"><button class="secondary" onclick="hBooks('${id}')">← অধ্যায়</button></div><div class="qhead"><div class="qh1">${b[1]}</div><div class="qh2">অধ্যায় ${bn(k)}${nm?' · '+esc(nm):''} · হাদিস ${bn(HST.all.length)}টি</div></div>
+ <div class="content-card"><div id="hl"></div>${HST.all.length?'<p style="text-align:center;margin:12px 0 0"><button class="secondary" id="hmore" onclick="hMore()">আরও দেখান</button></p>':'<div class="placeholder">এই অধ্যায়ে কোনো হাদিস পাওয়া যায়নি।</div>'}</div>
+ <div class="qnav">${k>1?`<button class="secondary" onclick="hBook('${id}',${k-1})">← অধ্যায় ${bn(k-1)}</button>`:'<span></span>'}${k<b[3]?`<button class="secondary" onclick="hBook('${id}',${k+1})">অধ্যায় ${bn(k+1)} →</button>`:''}</div>
+ <p class="page-sub" style="font-size:11px">হাদিস ও বাংলা তরজমা অনলাইন উৎস থেকে আসে। একবার খোলা অধ্যায় অফলাইনেও পড়া যাবে।</p></div>`;hMore()}
+function hMore(){
+ const l=$('#hl');if(!l)return;const a=HST.all.slice(HST.shown,HST.shown+25);HST.shown+=a.length;
+ l.insertAdjacentHTML('beforeend',a.map(h=>`<div class="qay" ${qHue(h.n)}>${qNum(h.n)}${h.g&&h.g.grade?`<span class="hg">${esc(HG[h.g.grade]||h.g.grade)}</span>`:''}${h.a?`<div class="qa" dir="rtl" lang="ar">${esc(h.a)}</div>`:''}<div class="qb">${esc(h.t)}</div></div>`).join(''));
+ const m=$('#hmore');if(m)m.style.display=HST.shown>=HST.all.length?'none':''}
+R.hadith=async()=>{setTimeout(hList,0);return '<div class="placeholder">লোড হচ্ছে…</div>'};
 
 /* ===== অ্যাপ ব্যবহারের পরিসংখ্যান (অ্যাডমিন) ===== */
 const uDur=s=>{s=Math.round(s||0);if(s<60)return bn(s)+' সেকেন্ড';const m=Math.round(s/60);if(m<60)return bn(m)+' মিনিট';const h=Math.floor(m/60);return bn(h)+' ঘণ্টা'+(m%60?' '+bn(m%60)+' মিনিট':'')};
