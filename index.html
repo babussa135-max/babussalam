@@ -120,6 +120,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .side-credit .cr-line{display:flex;align-items:center;gap:8px;margin:2px 4px;color:var(--gold);font-size:9px;line-height:1}.side-credit .cr-line:before,.side-credit .cr-line:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(227,185,91,.7))}.side-credit .cr-line:after{transform:scaleX(-1)}
 .side-credit .cr-sub{display:block;color:#b9dccb;font-size:11px}
 .side-credit a{display:inline-flex;align-items:center;gap:7px;margin-top:5px;padding:4px 14px;border-radius:22px;background:linear-gradient(135deg,#f3d27a,#d9a63f);color:#2e2100;text-decoration:none;font-size:13.5px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.35)}.side-credit a:active{transform:scale(.97)}
+.side-credit a.cr-apps{display:flex;justify-content:center;margin-top:8px;padding:7px 10px;background:#fff3a6;color:#073528;border:2px solid #f3d27a}
 @media(max-height:800px){.sidebar .nav{padding:8px 12px;margin:1px 0}.side-foot{margin-top:8px;padding:9px 12px}.menu-profile{padding-bottom:10px}.side-label{padding:8px 10px 3px}}
 .at-p.on{background:var(--g3);color:#fff;border-color:transparent}.at-a.on{background:#e5483d;color:#fff;border-color:transparent}.at-l.on{background:#d98a1c;color:#fff;border-color:transparent}
 .bnav{display:none}
@@ -134,6 +135,18 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .pwr{width:132px;height:132px;border-radius:50%;border:0;font-size:58px;color:#fff;margin:10px auto;display:block;transition:.3s}.pwr:disabled{opacity:.5}
 .pwr.on{background:linear-gradient(135deg,#0b5a45,#14966f);box-shadow:0 0 0 8px rgba(20,150,111,.18),0 12px 30px rgba(20,150,111,.45)}.pwr.off{background:linear-gradient(135deg,#7a1f18,#e5483d);box-shadow:0 0 0 8px rgba(229,72,61,.18),0 12px 30px rgba(229,72,61,.4)}
 .dv-s{font-weight:700;font-size:16px;margin:0 0 6px}.dv-h{font-size:12.5px;color:var(--muted);margin:10px 0}
+.wclock{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.14)}
+.wc-left{display:flex;flex-direction:column;align-items:center;gap:9px;flex:none}.wclock svg{width:104px;height:104px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.wclock .face{fill:#fbfaf6;stroke:#151515;stroke-width:4.5}.wclock line{stroke-linecap:round}.wclock .mk{stroke:#9a9a92;stroke-width:.7}
+.wclock .nu{fill:#111;font:700 10.5px 'Amiri','Noto Naskh Arabic',serif;text-anchor:middle;dominant-baseline:central}
+.wclock .st{fill:none;stroke:#d9a63f;stroke-width:.7;opacity:.75}.wclock .glow{fill:#fbe6b4}
+.wclock .al{fill:#111;font:700 14px 'Amiri','Noto Naskh Arabic',serif;text-anchor:middle;dominant-baseline:central;direction:rtl}
+.wclock .hh{stroke:#151515;stroke-width:2.8;opacity:.9}.wclock .mh{stroke:#151515;stroke-width:1.8;opacity:.9}.wclock .sh{stroke:#c8641e;stroke-width:.9}.wclock .pin{fill:#151515;stroke:#d9a63f;stroke-width:1}
+.wc-time{display:inline-flex;margin-bottom:3px;align-items:baseline;gap:6px;padding:1px 11px;border-radius:18px;background:rgba(0,0,0,.3);border:1px solid rgba(227,185,91,.6)}
+.wc-time b{font-size:18px;line-height:1.25;color:#fff;letter-spacing:.5px;font-variant-numeric:tabular-nums}.wc-time small{color:var(--gold);font-size:11px}
+.wc-dates{text-align:right;font-size:11.5px;line-height:1.5;color:#d9f2e6}.wc-dates strong{display:block;font-size:13px;color:var(--gold)}.wc-dates span{display:block}
+@media(max-width:350px){.wclock svg{width:92px;height:92px}.wc-time b{font-size:16px}.wc-dates{font-size:10.5px}}
+.welcome:has(.wclock){padding:16px 18px;min-height:0}.welcome:has(.wclock) h1{margin:4px 0 3px}.welcome:has(.wclock) p{font-size:12.5px;line-height:1.5}.welcome:has(.wclock) .date{margin-top:8px;padding:3px 11px}
 </style>
 </head>
 <body>
@@ -150,7 +163,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
   <div id="navs"></div>
   <div class="side-foot">🌿 <b>জ্ঞান • আদব • আমল</b><br>একটি সুন্দর শিক্ষা পরিবারের প্রত্যয়ে।</div>
   <div class="nav refresh" onclick="hardRefresh()"><span class="ico">🔄</span><span><b>রিফ্রেশ — নতুন সংস্করণ আনুন</b><small>সংস্করণ <span id="appv"></span> · চাপলেই সব হালনাগাদ হবে</small></span></div>
-  <div class="side-credit"><span class="cr-tag" onclick="credTap()">✦ অ্যাপ নির্মাতা ✦</span><b class="cr-name">মাওলানা যাকওয়ান আহমদ</b><div class="cr-line">۞</div><span class="cr-sub">অ্যাপ তৈরি করতে যোগাযোগ করুন</span><a href="tel:01938712111">📞 ০১৯৩৮৭১২১১১</a></div>
+  <div class="side-credit"><span class="cr-tag" onclick="credTap()">✦ অ্যাপ নির্মাতা ✦</span><b class="cr-name">মাওলানা যাকওয়ান আহমদ</b><div class="cr-line">۞</div><span class="cr-sub">অ্যাপ তৈরি করতে যোগাযোগ করুন</span><a href="tel:01938712111">📞 ০১৯৩৮৭১২১১১</a><a class="cr-apps" href="https://ahmadjakwan25-commits.github.io/" target="_blank" rel="noopener">📱 আমার অন্যান্য অ্যাপ দেখুন</a></div>
 </aside>
 <main class="main"><div id="view"></div><div class="footer" id="foot"></div></main>
 </div></div>
@@ -190,7 +203,7 @@ function syncTap(){
 }
 addEventListener('offline',syncUI);
 /* ===== রিফ্রেশ: পুরনো ক্যাশ ও সার্ভিস ওয়ার্কার সরিয়ে নতুন সংস্করণ আনে। লগইন, থিম ও ডাটাবেজের তথ্য মোছে না ===== */
-const APPV='2026-12-01.2';let HR=false;
+const APPV='2026-12-05.4';let HR=false;
 async function hardRefresh(){
  if(HR)return;
  if(!navigator.onLine){flash('📴 ইন্টারনেট নেই — রিফ্রেশ হয়নি',3500);return}
@@ -327,10 +340,49 @@ async function loadST(){
  $('#dirImg').src=ST.dirPhoto||'director.jpg';$('#dirName').textContent=ST.director;$('#dirDes').textContent='পরিচালক: '+ST.designation;
  $('#foot').textContent='© '+bn(new Date().getFullYear())+' '+ST.name+' · সর্বস্বত্ব সংরক্ষিত';
 }
+/* ===== হোম কার্ডের ঘড়ি ও তিন তারিখ ===== */
+const CKHADJ=-1; /* আরবি তারিখ চাঁদ দেখার সাথে না মিললে: -2, -1, 0 বা 1 */
+const CKGM='জানুয়ারি,ফেব্রুয়ারি,মার্চ,এপ্রিল,মে,জুন,জুলাই,আগস্ট,সেপ্টেম্বর,অক্টোবর,নভেম্বর,ডিসেম্বর'.split(','),
+ CKHM='মুহাররম,সফর,রবিউল আউয়াল,রবিউস সানি,জমাদিউল আউয়াল,জমাদিউস সানি,রজব,শাবান,রমজান,শাওয়াল,জিলকদ,জিলহজ'.split(','),
+ CKBM='বৈশাখ,জ্যৈষ্ঠ,আষাঢ়,শ্রাবণ,ভাদ্র,আশ্বিন,কার্তিক,অগ্রহায়ণ,পৌষ,মাঘ,ফাল্গুন,চৈত্র'.split(','),
+ CKWD='রবিবার,সোমবার,মঙ্গলবার,বুধবার,বৃহস্পতিবার,শুক্রবার,শনিবার'.split(',');
+function bangla(d){
+ const t=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());let y=d.getFullYear();
+ if(t<Date.UTC(y,3,14))y--;
+ let n=Math.round((t-Date.UTC(y,3,14))/864e5),m=0;
+ const leap=new Date(y+1,1,29).getMonth()===1,len=[31,31,31,31,31,31,30,30,30,30,leap?30:29,30];
+ while(n>=len[m])n-=len[m++];
+ return bn(n+1)+' '+CKBM[m]+' '+bn(y-593);
+}
+function hijri(d){
+ try{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+CKHADJ,12),
+  o=Object.fromEntries(new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(x).map(p=>[p.type,p.value]));
+  return bn(o.day)+' '+CKHM[o.month-1]+' '+bn(parseInt(o.year))}catch(e){return ''}
+}
+function clockBox(){
+ setTimeout(tick,0);
+ const marks=[...Array(60)].map((_,i)=>i%5?`<line x1="50" y1="5.5" x2="50" y2="7.5" class="mk" transform="rotate(${i*6} 50 50)"/>`:'').join('');
+ const nums=[...'١٢٣٤٥٦٧٨٩'].concat('١٠','١١','١٢').map((t,i)=>{const a=(i+1)*Math.PI/6;return `<text x="${(50+36.5*Math.sin(a)).toFixed(1)}" y="${(50-36.5*Math.cos(a)).toFixed(1)}" class="nu">${t}</text>`}).join('');
+ const star=[0,45].map(a=>`<rect x="35" y="35" width="30" height="30" class="st" transform="rotate(${a} 50 50)"/>`).join('');
+ return `<div class="wclock"><div class="wc-left"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47.5" class="face"/>${marks}${nums}${star}<circle cx="50" cy="50" r="14" class="glow"/><text x="50" y="32" class="al" lang="ar">الله</text><line id="ckH" x1="50" y1="56" x2="50" y2="29" class="hh"/><line id="ckM" x1="50" y1="58" x2="50" y2="18" class="mh"/><line id="ckS" x1="50" y1="62" x2="50" y2="14" class="sh"/><circle cx="50" cy="50" r="2.6" class="pin"/></svg></div><div class="wc-dates"><div class="wc-time"><b id="ckT"></b><small id="ckP"></small></div><strong id="ckW"></strong><span id="ckG"></span><span id="ckA"></span><span id="ckB"></span></div></div>`;
+}
+function tick(){
+ if(!$('#ckT'))return;
+ const d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds(),
+  set=(i,v)=>{const e=$('#'+i);if(e.textContent!==v)e.textContent=v},turn=(i,a)=>$('#'+i).setAttribute('transform',`rotate(${a} 50 50)`);
+ turn('ckH',(h%12)*30+m/2);turn('ckM',m*6+s/10);turn('ckS',s*6);
+ set('ckT',bn((h%12||12)+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')));
+ set('ckP',h<4?'রাত':h<6?'ভোর':h<12?'সকাল':h<15?'দুপুর':h<18?'বিকাল':h<20?'সন্ধ্যা':'রাত');
+ set('ckW',CKWD[d.getDay()]);
+ set('ckG',bn(d.getDate())+' '+CKGM[d.getMonth()]+' '+bn(d.getFullYear())+' ইং');
+ const a=hijri(d);set('ckA',a?a+' হিজরি':'');
+ set('ckB',bangla(d)+' বাংলা');
+}
+setInterval(tick,1000);
 const R={
  async home(){
   const[n,t,c,s]=await Promise.all([dbList('notice'),dbList('teacher',1),dbList('class',1),dbList('student')]),dp=ST.departments.split(',').filter(x=>x.trim()).length;
-  return `<div class="welcome"><div class="eyebrow">আসসালামু আলাইকুম ওয়া রাহমাতুল্লাহ</div><h1>${esc(ST.name)}</h1><p>${esc(ST.mission)}</p><div class="date">${new Intl.DateTimeFormat('bn-BD',{dateStyle:'full'}).format(new Date())}</div>${activeYear()?`<div class="date" style="margin-left:8px">📅 শিক্ষাবর্ষ ${esc(activeYear().name)}</div>`:''}</div>
+  return `<div class="welcome"><div class="eyebrow">আসসালামু আলাইকুম ওয়া রাহমাতুল্লাহ</div><h1>${esc(ST.name)}</h1><p>${esc(ST.mission)}</p>${activeYear()?`<div class="date">📅 শিক্ষাবর্ষ ${esc(activeYear().name)}</div>`:''}${clockBox()}</div>
   <div class="content-card about-card" style="margin-top:15px"><img class="about-logo" src="${logo()}" alt=""><div><h3 style="margin:0 0 5px">${esc(ST.name)}</h3><p style="font-size:12px;color:#718078;margin:0">প্রতিষ্ঠিত: ${esc(ST.established)}</p><p style="font-size:12px;color:#718078;margin:4px 0 0">${esc(ST.address)}</p><a href="#about" style="font-size:12px;color:var(--green);font-weight:600;text-decoration:none">বিস্তারিত পরিচিতি →</a></div></div>
   
   <div class="stats">${[['🎓',s.length?bn(s.length):(ST.students?bn(ST.students):'—'),'শিক্ষার্থী'],['👳',bn(t.length),'শিক্ষক'],['🏫',bn(c.length||dp),'জামাত'],['📢',bn(n.length),'নোটিশ']].map(s=>`<div class="stat"><div class="sicon">${s[0]}</div><strong>${esc(s[1])}</strong><small>${s[2]}</small></div>`).join('')}</div>
